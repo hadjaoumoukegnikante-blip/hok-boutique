@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { PageHeader, Table, Td } from "@/components/admin/kit";
 import { Badge, ButtonLink, ProductVisual } from "@/components/ui";
-import { toggleProductAction } from "@/app/admin/actions/ops";
+import { toggleOutOfStockAction, toggleProductAction } from "@/app/admin/actions/ops";
 import { getCatalogMeta, listProducts } from "@/lib/admin-data";
 import { cn, gnf, productStatusMeta } from "@/lib/format";
 import { requireStaff } from "@/lib/supabase/staff";
@@ -44,7 +44,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           </Link>
         ))}
       </div>
-      <Table head={["Produit", "Univers", "Prix", "Disponible", "Statut", "Marge", "En ligne", ""]}>
+      <Table head={["Produit", "Univers", "Prix", "Disponible", "Statut", "Stock", "Marge", "En ligne", ""]}>
         {list.map((p) => {
           const uni = meta.univers.find((x) => x.key === p.univers);
           const dispo = p.available ?? (p.status === "sur_commande" ? null : p.stock);
@@ -68,6 +68,14 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 {p.fabric && <span className="block text-[11px] font-normal text-muted">{p.fabric.color} · {p.fabric.meters.toLocaleString("fr-FR")} m</span>}
               </Td>
               <Td><Badge tone={productStatusMeta[p.status].tone}>{productStatusMeta[p.status].short}</Badge></Td>
+              <Td>
+                <form action={toggleOutOfStockAction} className="flex flex-col items-start gap-1">
+                  <input type="hidden" name="id" value={p.id} />
+                  <input type="hidden" name="out_of_stock" value={String(!p.outOfStock)} />
+                  {p.outOfStock ? <Badge tone="danger">Rupture de stock</Badge> : <Badge tone="ok">Disponible</Badge>}
+                  <button type="submit" className="press text-xs font-semibold text-brun hover:underline">{p.outOfStock ? "Remettre en vente" : "Mettre en rupture"}</button>
+                </form>
+              </Td>
               <Td className="tabular-nums text-muted">{p.cost != null && p.price > 0 ? `${Math.round(((p.price - p.cost) / p.price) * 100)} %` : "·"}</Td>
               <Td>
                 <form action={toggleProductAction}>
@@ -80,7 +88,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             </tr>
           );
         })}
-        {list.length === 0 && <tr><Td colSpan={8} className="py-10 text-center text-muted">Aucun produit.</Td></tr>}
+        {list.length === 0 && <tr><Td colSpan={9} className="py-10 text-center text-muted">Aucun produit.</Td></tr>}
       </Table>
     </>
   );

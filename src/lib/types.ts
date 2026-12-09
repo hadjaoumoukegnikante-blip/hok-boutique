@@ -42,7 +42,19 @@ export interface Univers {
   label: string; // libellé du menu
   brand: string; // H.O.K Studio, H.O.K Jewelry, H.O.K Home
   tagline: string;
+  cover?: string; // photo de couverture (URL publique), modifiable dans l'admin
   subcategories: SubCategory[];
+}
+
+export interface HomeSlide {
+  id: string;
+  image: string; // URL publique
+  path: string;
+  title: string | null;
+  subtitle: string | null;
+  link: string | null;
+  position: number;
+  active: boolean;
 }
 
 export type VariantKind = "taille" | "couleur" | "senteur" | "modele";
@@ -103,6 +115,7 @@ export interface Product {
   active?: boolean;
   subcategoryId?: string | null;
   isDemo?: boolean;
+  outOfStock?: boolean; // rupture de stock (statut réglé dans l'admin)
 }
 
 /** Paramètres de la boutique, lus dans la base (modifiables dans l'admin). */

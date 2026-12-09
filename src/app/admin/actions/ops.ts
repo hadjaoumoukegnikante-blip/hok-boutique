@@ -111,6 +111,7 @@ export type ProductInput = {
   delivery_days: number | null;
   is_new: boolean;
   active: boolean;
+  out_of_stock: boolean;
   variants: unknown;
   fabric_material_id: string | null;
   fabric_meters: number | null;
@@ -150,6 +151,14 @@ export async function toggleProductAction(form: FormData) {
   await requireStaff(["admin", "superviseur"]);
   const db = await supabaseServer();
   await db.from("products").update({ active: form.get("active") === "true" }).eq("id", str(form.get("id")));
+  done(["/admin/produits"]);
+}
+
+/** Disponible / Rupture de stock, en un clic depuis la liste des produits. */
+export async function toggleOutOfStockAction(form: FormData) {
+  await requireStaff(["admin", "superviseur"]);
+  const db = await supabaseServer();
+  await db.from("products").update({ out_of_stock: form.get("out_of_stock") === "true" }).eq("id", str(form.get("id")));
   done(["/admin/produits"]);
 }
 

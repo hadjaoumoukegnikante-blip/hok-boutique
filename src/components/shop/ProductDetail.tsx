@@ -4,11 +4,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Clock, MessageCircle, Scissors, Truck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Badge, Button, ButtonLink, ChipGroup, ProductVisual, QtyStepper } from "@/components/ui";
+import { Badge, Button, ButtonLink, ChipGroup, QtyStepper } from "@/components/ui";
 import { availableQty } from "@/lib/availability";
 import { useShopData, useUniversOf, useWhatsapp } from "./ShopData";
+import { ProductGallery } from "./ProductGallery";
 import { emptyMeasurements, MeasurementsForm, measurementsValid, type MeasureMode } from "./MeasurementsForm";
 import { cn, gnf, productStatusMeta } from "@/lib/format";
+import { measurementsFor } from "@/lib/sizes";
 import type { Measurements, Product, VariantKind } from "@/lib/types";
 import { useCart, useUi } from "@/store/cart";
 
@@ -25,7 +27,6 @@ export function ProductDetail({ product }: { product: Product }) {
   const [selection, setSelection] = useState<Partial<Record<VariantKind, string>>>({});
   const [fabric, setFabric] = useState(product.fabrics?.[0]);
   const [qty, setQty] = useState(1);
-  const [img, setImg] = useState(0);
   const [tried, setTried] = useState(false);
   const [mode, setMode] = useState<MeasureMode>("site");
   const [measures, setMeasures] = useState<Measurements>(emptyMeasurements);
@@ -36,13 +37,20 @@ export function ProductDetail({ product }: { product: Product }) {
   useEffect(() => setPageUrl(window.location.href), []);
 
   const missing = product.variants.filter((g) => !selection[g.kind]);
-  const gallery = product.images.length ? product.images : [undefined, undefined, undefined];
   const maxQty = product.status === "en_stock" ? available : undefined;
   const measuresMissing = made && mode === "site" && !measurementsValid(measures);
 
   const onAdd = () => {
     setTried(true);
-    if (missing.length || unavailable || measuresMissing) return;
+    if (unavailable) return;
+    if (missing.length || measuresMissing) {
+      // Ne jamais échouer en silence : dire ce qui manque et y emmener la cliente
+      const what = [...missing.map((m) => m.label.toLowerCase()), ...(measuresMissing ? ["vos mesures (ou « Par WhatsApp »)"] : [])];
+      notify("Il manque une information", `Choisissez : ${what.join(", ")}.`, "error");
+      const target = document.getElementById(missing.length ? `variante-${missing[0].kind}` : "vos-mesures");
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     add({
       productId: product.id,
       qty: made ? 1 : qty,
@@ -56,7 +64,8 @@ export function ProductDetail({ product }: { product: Product }) {
       setSelection({});
       setTried(false);
     }
-    notify("Ajouté au panier", `${product.name}${Object.values(selection).length ? " · " + Object.values(selection).join(" · ") : ""}`);
+    // Le panier s'ouvre : il confirme l'ajout et montre « Passer ma commande »
+    openCart();
   };
 
   const wa = whatsappLink({
@@ -70,28 +79,12 @@ export function ProductDetail({ product }: { product: Product }) {
     <div className="grid gap-8 pb-28 md:grid-cols-[1.1fr_1fr] md:gap-12 md:pb-0 lg:gap-16">
       {/* Galerie */}
       <div className="md:sticky md:top-24 md:self-start">
-        <div className="relative overflow-hidden rounded-[28px]">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={img} initial={{ opacity: 0.4, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0.4 }} transition={{ duration: 0.4 }}>
-              <ProductVisual univers={product.univers} src={gallery[img]} alt={`${product.name}, vue ${img + 1}`} label={`Photo produit ${img + 1} / ${gallery.length}`} className="aspect-[4/5] w-full" />
-            </motion.div>
-          </AnimatePresence>
-          <span className="glass-strong absolute left-4 top-4 rounded-full px-3.5 py-1.5 text-xs font-medium text-brun">{meta.label}</span>
-        </div>
-        <div className="mt-3 flex gap-2.5" role="tablist" aria-label="Photos">
-          {gallery.map((src, i) => (
-            <button
-              key={i}
-              role="tab"
-              aria-selected={img === i}
-              aria-label={`Photo ${i + 1}`}
-              onClick={() => setImg(i)}
-              className={cn("press overflow-hidden rounded-2xl ring-2 ring-offset-2 transition", img === i ? "ring-brun" : "ring-transparent opacity-70 hover:opacity-100")}
-            >
-              <ProductVisual univers={product.univers} src={src} alt="" label="" className="size-16 md:size-20" />
-            </button>
-          ))}
-        </div>
+        <ProductGallery
+          images={product.images}
+          alt={product.name}
+          univers={product.univers}
+          badge={<span className="glass-strong rounded-full px-3.5 py-1.5 text-xs font-medium text-brun">{product.outOfStock ? "Rupture de stock" : meta.label}</span>}
+        />
       </div>
 
       {/* Informations */}
@@ -128,12 +121,12 @@ export function ProductDetail({ product }: { product: Product }) {
         )}
         {made && (
           <p className={cn("mt-2 text-sm", available === 0 ? "text-danger" : available <= 1 ? "text-bordeaux" : "text-ok")}>
-            {available === 0 ? "Tissu épuisé pour ce modèle" : available === 1 ? "Tissu disponible pour une dernière pièce" : "Disponible à la confection"}
+            {product.outOfStock ? "Rupture de stock" : available === 0 ? "Tissu épuisé pour ce modèle" : available === 1 ? "Tissu disponible pour une dernière pièce" : "Disponible à la confection"}
           </p>
         )}
         {product.status === "en_stock" && (
           <p className={cn("mt-2 text-sm", available <= 3 ? "text-bordeaux" : "text-ok")}>
-            {available <= 0 ? "Épuisé" : available <= 3 ? `Plus que ${available} en stock` : "En stock, expédié rapidement"}
+            {product.outOfStock ? "Rupture de stock" : available <= 0 ? "Épuisé" : available <= 3 ? `Plus que ${available} en stock` : "En stock, expédié rapidement"}
           </p>
         )}
 
@@ -142,7 +135,7 @@ export function ProductDetail({ product }: { product: Product }) {
           {product.variants.map((g) => {
             const err = tried && !selection[g.kind];
             return (
-              <div key={g.kind}>
+              <div key={g.kind} id={`variante-${g.kind}`} className="scroll-mt-28">
                 <div className="mb-3 flex items-baseline justify-between">
                   <p className="text-[15px] font-semibold">
                     {g.label}
@@ -179,6 +172,9 @@ export function ProductDetail({ product }: { product: Product }) {
                   />
                 )}
                 {err && <p className="mt-2 text-xs text-danger">Choisissez une option.</p>}
+                {g.kind === "taille" && (
+                  <SizeMeasures size={g.options.find((o) => o.value === selection.taille)?.label} />
+                )}
               </div>
             );
           })}
@@ -196,7 +192,7 @@ export function ProductDetail({ product }: { product: Product }) {
           ) : null}
 
           {made && !unavailable && (
-            <MeasurementsForm mode={mode} onMode={setMode} value={measures} onChange={setMeasures} showErrors={tried && measuresMissing} />
+            <div id="vos-mesures" className="scroll-mt-28"><MeasurementsForm mode={mode} onMode={setMode} value={measures} onChange={setMeasures} showErrors={tried && measuresMissing} /></div>
           )}
 
           {!made && !unavailable && (
@@ -257,7 +253,7 @@ export function ProductDetail({ product }: { product: Product }) {
         {/* Actions (bureau) */}
         <div className="mt-7 hidden gap-3 md:flex">
           {unavailable ? (
-            <Button size="lg" className="flex-1" disabled>{made ? "Tissu épuisé" : "Indisponible"}</Button>
+            <Button size="lg" className="flex-1" disabled>{product.outOfStock ? "Rupture de stock" : made ? "Tissu épuisé" : "Indisponible"}</Button>
           ) : (
             <Button size="lg" className="flex-1" onClick={onAdd}>Ajouter au panier</Button>
           )}
@@ -302,11 +298,11 @@ export function ProductDetail({ product }: { product: Product }) {
 
       {/* Barre d'action mobile */}
       <div className="glass fixed inset-x-0 bottom-0 z-30 flex gap-2.5 border-t border-brun/[0.08] px-4 pb-6 pt-3 md:hidden">
-        <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="Contacter la boutique sur WhatsApp" className="press grid size-[54px] shrink-0 place-items-center rounded-full bg-sable text-brun">
+        <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="Contacter la boutique sur WhatsApp" className="press grid size-[54px] shrink-0 place-items-center rounded-full bg-[#1FA855] text-white">
           <MessageCircle className="size-[22px]" strokeWidth={1.7} />
         </a>
         <Button size="lg" className="flex-1" onClick={onAdd} disabled={unavailable}>
-          {unavailable ? (made ? "Tissu épuisé" : "Indisponible") : "Ajouter au panier"}
+          {unavailable ? (product.outOfStock ? "Rupture de stock" : made ? "Tissu épuisé" : "Indisponible") : "Ajouter au panier"}
         </Button>
       </div>
     </div>
@@ -335,5 +331,37 @@ function Accordion({ title, children, defaultOpen = false }: { title: string; ch
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/** Mensurations de la taille choisie, affichées sous les boutons de taille. */
+function SizeMeasures({ size }: { size?: string }) {
+  const m = measurementsFor(size);
+  return (
+    <AnimatePresence initial={false}>
+      {size && m && (
+        <motion.div
+          key={size}
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+          className="overflow-hidden"
+        >
+          <div className="mt-3 rounded-2xl bg-ecru px-4 py-3">
+            <p className="text-[13px] font-semibold text-brun">Mensurations de la taille {size}</p>
+            <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
+              {([["Poitrine", m.poitrine], ["Taille", m.taille], ["Hanches", m.hanches]] as const).map(([k, v]) => (
+                <div key={k} className="rounded-xl bg-white px-2 py-2">
+                  <dt className="text-[11px] uppercase tracking-[0.08em] text-muted">{k}</dt>
+                  <dd className="mt-0.5 text-sm font-semibold tabular-nums">{v} cm</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-[12px] text-muted">Repère indicatif : la robe est coupée à vos propres mesures.</p>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

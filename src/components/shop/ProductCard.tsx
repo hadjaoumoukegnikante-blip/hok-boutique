@@ -30,7 +30,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
       <Link href={`/produit/${product.slug}`} className="block" aria-label={`${product.name}, ${gnf(product.price)}`}>
         <ProductVisual univers={product.univers} src={product.images[0]} alt={product.name} className="aspect-[4/5] w-full">
           <span className={cn("absolute left-2.5 top-2.5 max-w-[calc(100%-20px)] truncate whitespace-nowrap rounded-full bg-white/70 px-2.5 py-1 text-[11px] font-medium backdrop-blur-md sm:left-3.5 sm:top-3.5 sm:px-3 sm:py-1.5 sm:text-xs", toneClass[meta.tone].split(" ")[1])}>
-            {unavailable && product.status === "sur_commande" ? "Tissu épuisé" : meta.short}
+            {product.outOfStock ? "Rupture de stock" : unavailable && product.status === "sur_commande" ? "Tissu épuisé" : meta.short}
           </span>
         </ProductVisual>
         <div className="px-3.5 pb-4 pt-3.5 sm:px-4 sm:pb-5 sm:pt-4">

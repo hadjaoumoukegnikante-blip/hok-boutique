@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
 import { getShopData } from "@/lib/api";
 import { gnf } from "@/lib/format";
+import { sizeChart } from "@/lib/sizes";
 
 type Section = { h: string; p: string[]; table?: { head: string[]; rows: string[][] } };
 const pages = (fee: string): Record<string, { title: string; intro: string; sections: Section[] }> => ({
@@ -53,12 +54,7 @@ const pages = (fee: string): Record<string, { title: string; intro: string; sect
         p: [],
         table: {
           head: ["Taille", "Poitrine", "Taille", "Hanches"],
-          rows: [
-            ["M", "88 à 92", "70 à 74", "96 à 100"],
-            ["L", "96 à 100", "78 à 82", "104 à 108"],
-            ["XL", "104 à 108", "86 à 90", "112 à 116"],
-            ["XXL", "112 à 116", "94 à 98", "120 à 124"],
-          ],
+          rows: Object.entries(sizeChart).map(([t, m]) => [t, m.poitrine, m.taille, m.hanches]),
         },
       },
       {

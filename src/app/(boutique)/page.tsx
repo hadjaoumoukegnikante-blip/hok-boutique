@@ -1,8 +1,9 @@
 import { ArrowRight, FileText, MessageCircle, Smartphone, Truck } from "lucide-react";
 import Link from "next/link";
+import { EditorialCarousel } from "@/components/shop/EditorialCarousel";
 import { NewArrivals } from "@/components/shop/NewArrivals";
 import { ButtonLink, Container, ProductVisual, Reveal } from "@/components/ui";
-import { getNewProducts, getUnivers } from "@/lib/api";
+import { getFeaturedProducts, getHomeSlides, getUnivers } from "@/lib/api";
 import { shop } from "@/lib/config";
 
 const steps = [
@@ -20,15 +21,26 @@ const reassurance = [
 ];
 
 export default async function HomePage() {
-  const [univers, nouveautes] = await Promise.all([getUnivers(), getNewProducts()]);
+  const [univers, featured, slides] = await Promise.all([getUnivers(), getFeaturedProducts(), getHomeSlides()]);
 
   return (
     <>
+      {slides.length > 0 ? (
+        <>
+          {/* Photos éditoriales (gérées dans Admin, Page d'accueil) */}
+          <Container className="pt-4 md:pt-8">
+            <Reveal>
+              <EditorialCarousel slides={slides} fallbackTitle={shop.tagline} />
+            </Reveal>
+          </Container>
+        </>
+      ) : (
+        <>
       {/* Accroche */}
-      <Container className="pt-16 text-center md:pt-24">
+          <Container className="pt-10 text-center md:pt-24">
         <Reveal>
           <p className="eyebrow tracking-[0.28em]">{shop.signature}</p>
-          <h1 className="title-serif mx-auto mt-5 max-w-4xl text-[clamp(46px,7vw,92px)] leading-[1.02]">
+          <h1 className="title-serif mx-auto mt-5 max-w-4xl text-[clamp(40px,7vw,92px)] leading-[1.02]">
             {shop.tagline}
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-[#5E4B3A] md:text-[19px]">
@@ -39,33 +51,20 @@ export default async function HomePage() {
             <ButtonLink href="/suivi" variant="soft" size="lg">Suivre ma commande</ButtonLink>
           </div>
         </Reveal>
-      </Container>
+          </Container>
 
-      {/* Visuel principal */}
-      <Container className="pt-10 md:pt-14">
-        <Reveal delay={0.1}>
-          <ProductVisual univers="studio" alt="Collection H.O.K Studio" label="" className="h-[440px] rounded-[28px] md:h-[560px] md:rounded-[36px]">
-            <div aria-hidden className="absolute -right-16 -top-32 size-[520px] rounded-full bg-brun/35 blur-[90px]" />
-            <p className="absolute left-6 top-6 text-xs tracking-[0.14em] text-soft md:left-8 md:top-7">PHOTO ÉDITORIALE · H.O.K STUDIO</p>
-            <div className="glass-strong absolute bottom-5 left-5 right-5 max-w-sm rounded-3xl px-6 py-5 shadow-[0_20px_40px_-20px_rgb(72_40_10/0.35)] md:bottom-8 md:left-8 md:right-auto">
-              <p className="eyebrow tracking-[0.14em]">H.O.K Studio</p>
-              <p className="title-serif mt-2 text-[28px] leading-tight md:text-[30px]">Confectionné pour vous, à vos mesures.</p>
-              <p className="mt-2.5 text-sm leading-relaxed text-soft">
-                Acompte de 50 % · délais de confection et de livraison affichés avant validation.
-              </p>
-            </div>
-            <Link
-              href="/vetements?sous=robes"
-              className="press glass-strong absolute bottom-8 right-8 hidden h-12 items-center gap-2.5 rounded-full px-6 text-[15px] font-medium text-encre hover:bg-white/75 md:inline-flex"
-            >
-              Voir les robes <ArrowRight className="size-4" strokeWidth={1.8} />
-            </Link>
-          </ProductVisual>
+        </>
+      )}
+
+      {/* Pièces du moment : visibles dès le haut de l'accueil */}
+      <Container className="pt-14 md:pt-20">
+        <Reveal>
+          <NewArrivals products={featured} title="Nos pièces du moment" />
         </Reveal>
       </Container>
 
       {/* Univers */}
-      <Container className="pt-24 md:pt-28">
+      <Container className="pt-20 md:pt-28">
         <Reveal className="mb-9 flex flex-wrap items-end justify-between gap-4">
           <h2 className="title-serif text-[44px] leading-[1.05] md:text-[52px]">
             Trois univers.
@@ -80,7 +79,7 @@ export default async function HomePage() {
           {univers.map((u, i) => (
             <Reveal key={u.key} delay={i * 0.08}>
               <Link href={`/${u.slug}`} className="lift group flex flex-col overflow-hidden rounded-[28px] bg-ecru">
-                <ProductVisual univers={u.key} alt={u.label} label="" className="h-[300px] md:h-[380px]">
+                <ProductVisual univers={u.key} src={u.cover} alt={u.label} label="" className="h-[300px] md:h-[380px]">
                   <span className="glass-strong absolute bottom-5 left-5 rounded-full px-3.5 py-1.5 text-xs font-medium text-soft">
                     {u.key === "studio" ? "Sur commande" : "En stock"}
                   </span>
@@ -98,13 +97,6 @@ export default async function HomePage() {
             </Reveal>
           ))}
         </div>
-      </Container>
-
-      {/* Nouveautés */}
-      <Container className="pt-24 md:pt-28">
-        <Reveal>
-          <NewArrivals products={nouveautes} />
-        </Reveal>
       </Container>
 
       {/* Confection */}

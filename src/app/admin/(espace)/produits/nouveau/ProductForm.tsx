@@ -8,6 +8,7 @@ import { Panel } from "@/components/admin/kit";
 import { Button, ChipGroup, Field, Segmented } from "@/components/ui";
 import { saveProductAction } from "@/app/admin/actions/ops";
 import { imageUrl } from "@/lib/db";
+import { uploadPhoto } from "@/lib/image";
 import { productStatusMeta } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Product, ProductStatus, UniversKey, VariantGroup, VariantKind } from "@/lib/types";
@@ -48,6 +49,7 @@ export default function ProductForm({ existing, univers, materials }: { existing
   const [delivery, setDelivery] = useState<number | "">(existing?.deliveryDays ?? "");
   const [isNew, setIsNew] = useState(existing?.isNew ?? true);
   const [active, setActive] = useState(existing?.active ?? true);
+  const [outOfStock, setOutOfStock] = useState(existing?.outOfStock ?? false);
   const [cost, setCost] = useState<number | "">(existing?.cost ?? "");
   const [images, setImages] = useState<string[]>((existing?.images ?? []).map(toPath));
   const [uploading, setUploading] = useState(false);
@@ -67,15 +69,13 @@ export default function ProductForm({ existing, univers, materials }: { existing
   async function upload(files: FileList | null) {
     if (!files?.length) return;
     setUploading(true);
-    const db = supabaseBrowser();
+    const bucket = supabaseBrowser().storage.from("product-images");
     const added: string[] = [];
     for (const f of Array.from(files)) {
-      if (f.size > 5 * 1024 * 1024) { notify("Photo trop lourde", `${f.name} dépasse 5 Mo`); continue; }
-      const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
-      const path = `${u}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await db.storage.from("product-images").upload(path, f, { contentType: f.type, upsert: false });
-      if (error) notify("Envoi impossible", error.message);
-      else added.push(path);
+      // Réduite automatiquement (1600 px, JPEG) pour garder la boutique rapide sur mobile
+      const r = await uploadPhoto((path, file) => bucket.upload(path, file, { contentType: file.type, upsert: false }), u, f);
+      if (r.error || !r.path) notify("Envoi impossible", r.error, "error");
+      else added.push(r.path);
     }
     setImages((cur) => [...cur, ...added]);
     setUploading(false);
@@ -115,6 +115,7 @@ export default function ProductForm({ existing, univers, materials }: { existing
         delivery_days: delivery !== "" ? Number(delivery) : null,
         is_new: isNew,
         active,
+        out_of_stock: outOfStock,
         variants: variants.filter((g) => g.options.length > 0),
         fabric_material_id: made && fabric.materialId ? fabric.materialId : null,
         fabric_meters: made && fabric.materialId ? Number(fabric.meters) : null,
@@ -174,7 +175,7 @@ export default function ProductForm({ existing, univers, materials }: { existing
             <label className="press flex cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-brun/20 bg-ecru px-5 py-8 text-center text-sm text-soft hover:border-brun/40">
               {uploading ? <Loader2 className="size-7 animate-spin text-brun" /> : <ImagePlus className="size-7 text-brun" strokeWidth={1.4} />}
               {uploading ? "Envoi en cours" : "Cliquer pour ajouter des photos"}
-              <span className="text-xs text-muted">JPG, PNG ou WebP, 5 Mo maximum. Fond clair, même cadrage pour toutes les fiches.</span>
+              <span className="text-xs text-muted">JPG, PNG ou WebP. Réduites automatiquement à l'envoi. Fond clair, même cadrage pour toutes les fiches.</span>
               <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={uploading} onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
             </label>
           </Panel>
@@ -244,6 +245,7 @@ export default function ProductForm({ existing, univers, materials }: { existing
             </div>
             <label className="mt-4 flex items-center gap-2 text-sm text-soft"><input type="checkbox" checked={isNew} onChange={(e) => setIsNew(e.target.checked)} className="size-4 accent-[#683C11]" /> Afficher dans les nouveautés</label>
             <label className="mt-2 flex items-center gap-2 text-sm text-soft"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-[#683C11]" /> En ligne sur la boutique</label>
+            <label className="mt-2 flex items-center gap-2 text-sm text-soft"><input type="checkbox" checked={outOfStock} onChange={(e) => setOutOfStock(e.target.checked)} className="size-4 accent-[#683C11]" /> Rupture de stock (visible, mais impossible à commander)</label>
           </Panel>
 
           <Panel title="Statut et délais">

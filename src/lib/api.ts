@@ -4,9 +4,9 @@ import "server-only";
  * Source : Supabase (vue « catalogue » et tables publiques).
  */
 import { cache } from "react";
-import { rowsToRules, rowsToUnivers, rowsToZones, rowToProduct, rowToSettings } from "./db";
+import { rowsToRules, rowsToUnivers, rowsToZones, rowToProduct, rowToSettings, rowToSlide } from "./db";
 import { supabasePublic } from "./supabase/public";
-import type { Product, ShopData, Univers, UniversKey } from "./types";
+import type { HomeSlide, Product, ShopData, Univers, UniversKey } from "./types";
 
 export const getShopData = cache(async (): Promise<ShopData> => {
   const db = supabasePublic();
@@ -49,4 +49,18 @@ export async function getProduct(slug: string): Promise<Product | undefined> {
 
 export async function getNewProducts(): Promise<Product[]> {
   return (await getShopData()).products.filter((p) => p.isNew);
+}
+
+/** Photos éditoriales de l'accueil (actives, dans l'ordre choisi dans l'admin). */
+export const getHomeSlides = cache(async (): Promise<HomeSlide[]> => {
+  const { data, error } = await supabasePublic().from("home_slides").select("*").eq("active", true).order("position").order("created_at");
+  if (error) return []; // l'accueil reste affichable même si la table manque
+  return (data ?? []).map(rowToSlide);
+});
+
+/** Produits mis en avant sur l'accueil : nouveautés d'abord, puis le reste du catalogue (8 au plus). */
+export async function getFeaturedProducts(): Promise<Product[]> {
+  const { products } = await getShopData();
+  const rank = (p: Product) => (p.isNew ? 0 : 1) + (p.outOfStock || p.available === 0 ? 2 : 0);
+  return [...products].sort((a, b) => rank(a) - rank(b)).slice(0, 8);
 }

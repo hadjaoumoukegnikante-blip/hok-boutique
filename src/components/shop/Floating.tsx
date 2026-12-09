@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, MessageCircle } from "lucide-react";
+import { Check, CircleAlert, MessageCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { cn } from "@/lib/format";
@@ -18,14 +18,17 @@ export function WhatsAppFab() {
       href={whatsappLink({ intro: "Bonjour H.O.K Boutique, j'ai une question." })}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label="Écrire à la boutique sur WhatsApp"
       className={cn(
-        "press glass-brun fixed bottom-5 right-5 z-30 h-[52px] items-center gap-2.5 rounded-full pl-4 pr-5 text-[15px] font-medium text-white shadow-[0_16px_32px_-12px_rgb(72_40_10/0.5)] hover:scale-[1.03]",
+        "press group fixed bottom-5 right-4 z-30 h-14 items-center gap-2 rounded-full bg-[#1FA855] pl-3.5 pr-5 text-[15px] font-semibold text-white shadow-[0_16px_32px_-10px_rgb(20_90_50/0.55)] transition hover:scale-[1.03] hover:bg-[#1b974c] md:right-6",
         hideOnMobile ? "hidden md:inline-flex" : "inline-flex",
       )}
     >
-      <MessageCircle className="size-5" strokeWidth={1.7} aria-hidden />
-      <span className="hidden sm:inline">Une question ?</span>
-      <span className="sr-only sm:hidden">Écrire sur WhatsApp</span>
+      <span className="relative grid size-8 place-items-center rounded-full bg-white/20">
+        <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-white/25 [animation-iteration-count:3]" />
+        <MessageCircle className="relative size-[18px]" strokeWidth={2} aria-hidden />
+      </span>
+      WhatsApp
     </a>
   );
 }
@@ -34,7 +37,7 @@ export function Toast() {
   const { toast, dismiss } = useUi();
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(dismiss, 2800);
+    const t = setTimeout(dismiss, toast.tone === "error" ? 4200 : 2800);
     return () => clearTimeout(t);
   }, [toast, dismiss]);
 
@@ -51,12 +54,12 @@ export function Toast() {
             transition={{ type: "spring", stiffness: 500, damping: 32 }}
             className="glass-strong pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-[22px] bg-white/80 px-4 py-3.5 shadow-[0_20px_40px_-16px_rgb(72_40_10/0.35)]"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brun text-white">
-              <Check className="size-4" strokeWidth={2.4} />
+            <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-white", toast.tone === "error" ? "bg-bordeaux" : "bg-brun")}>
+              {toast.tone === "error" ? <CircleAlert className="size-4" strokeWidth={2.2} /> : <Check className="size-4" strokeWidth={2.4} />}
             </span>
             <span className="min-w-0 text-sm">
               <b className="block font-semibold">{toast.title}</b>
-              {toast.body && <span className="block truncate text-muted">{toast.body}</span>}
+              {toast.body && <span className="block text-muted">{toast.body}</span>}
             </span>
           </motion.div>
         )}

@@ -8,13 +8,13 @@ import { ProductCard } from "./ProductCard";
 
 type F = "tous" | UniversKey;
 
-export function NewArrivals({ products }: { products: Product[] }) {
+export function NewArrivals({ products, title = "Nouveautés" }: { products: Product[]; title?: string }) {
   const [f, setF] = useState<F>("tous");
   const list = f === "tous" ? products : products.filter((p) => p.univers === f);
   return (
     <div>
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-        <h2 className="title-serif text-[40px] md:text-[44px]">Nouveautés</h2>
+        <h2 className="title-serif text-[40px] md:text-[44px]">{title}</h2>
         <Segmented<F>
           label="Filtrer par univers"
           value={f}
@@ -44,6 +44,7 @@ export function NewArrivals({ products }: { products: Product[] }) {
           ))}
         </AnimatePresence>
       </motion.div>
+      {list.length === 0 && <p className="py-8 text-center text-sm text-muted">Bientôt de nouvelles pièces dans cet univers.</p>}
     </div>
   );
 }

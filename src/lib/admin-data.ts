@@ -1,6 +1,6 @@
 import "server-only";
 /** Lectures de l'administration, au nom du membre connecté (la RLS filtre selon le rôle). */
-import { rowsToRules, rowsToUnivers, rowsToZones, rowToOrder, rowToProduct, rowToSettings } from "./db";
+import { rowsToRules, rowsToUnivers, rowsToZones, rowToOrder, rowToProduct, rowToSettings, rowToSlide } from "./db";
 import { supabaseServer } from "./supabase/server";
 import type { Order, Product } from "./types";
 
@@ -115,4 +115,10 @@ export async function getSettingsBundle() {
     db.from("payment_rules").select("*"),
   ]);
   return { settings: rowToSettings(s.data), zones: rowsToZones(z.data ?? []), zoneRows: z.data ?? [], rules: rowsToRules(r.data ?? []) };
+}
+
+export async function listSlides() {
+  const db = await supabaseServer();
+  const { data } = await db.from("home_slides").select("*").order("position").order("created_at");
+  return (data ?? []).map(rowToSlide);
 }

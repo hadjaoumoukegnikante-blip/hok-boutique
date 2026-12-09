@@ -90,12 +90,12 @@ export const useLocalOrders = create<OrdersState>()(
 interface UiState {
   cartOpen: boolean;
   searchOpen: boolean;
-  toast: { id: number; title: string; body?: string } | null;
+  toast: { id: number; title: string; body?: string; tone?: "ok" | "error" } | null;
   openCart: () => void;
   closeCart: () => void;
   openSearch: () => void;
   closeSearch: () => void;
-  notify: (title: string, body?: string) => void;
+  notify: (title: string, body?: string, tone?: "ok" | "error") => void;
   dismiss: () => void;
 }
 
@@ -107,6 +107,6 @@ export const useUi = create<UiState>()((set) => ({
   closeCart: () => set({ cartOpen: false }),
   openSearch: () => set({ searchOpen: true }),
   closeSearch: () => set({ searchOpen: false }),
-  notify: (title, body) => set({ toast: { id: Date.now(), title, body } }),
+  notify: (title, body, tone = "ok") => set({ toast: { id: Date.now(), title, body, tone } }),
   dismiss: () => set({ toast: null }),
 }));

@@ -24,6 +24,11 @@
 }
 
 @layer base {
+  /* Thème clair uniquement : empêche le « mode sombre automatique » des navigateurs
+     mobiles (Chrome, Samsung Internet) d'inverser les couleurs et d'éteindre le logo */
+  :root {
+    color-scheme: only light;
+  }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

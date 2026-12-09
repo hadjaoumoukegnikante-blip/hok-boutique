@@ -64,7 +64,7 @@ export default function CartPage() {
               </p>
             )}
             <ButtonLink href={totals.hasStockIssue ? "#" : "/commande"} size="lg" className="mt-4 w-full" aria-disabled={totals.hasStockIssue}>
-              Passer la commande
+              Passer ma commande
             </ButtonLink>
             <p className="mt-2.5 text-center text-xs text-muted">Commande possible sans créer de compte</p>
           </Card>

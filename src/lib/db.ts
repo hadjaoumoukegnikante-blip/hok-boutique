@@ -1,5 +1,6 @@
 /** Conversion des lignes de la base vers les types du front (utilisable client et serveur). */
 import type {
+  HomeSlide,
   DeliveryZone, Order, OrderLine, PaymentRecord, PaymentRule, Product, ShopSettings, SubCategory, Univers, UniversKey,
 } from "./types";
 
@@ -37,6 +38,7 @@ export function rowToProduct(r: Row): Product {
     available: r.available ?? undefined,
     active: r.active ?? true,
     isDemo: r.is_demo ?? false,
+    outOfStock: r.out_of_stock ?? false,
   };
 }
 
@@ -49,6 +51,7 @@ export function rowsToUnivers(univers: Row[], subs: Row[]): Univers[] {
       label: u.label,
       brand: u.brand,
       tagline: u.tagline ?? "",
+      cover: u.cover_path ? imageUrl(u.cover_path) : undefined,
       subcategories: subs
         .filter((s) => s.univers === u.key)
         .sort((a, b) => a.position - b.position)
@@ -145,4 +148,8 @@ export function rowToOrder(r: Row): Order {
     invoiceNumber: r.invoice_number,
     expiresAt: r.expires_at ?? null,
   };
+}
+
+export function rowToSlide(r: Row): HomeSlide {
+  return { id: r.id, path: r.path, image: imageUrl(r.path), title: r.title ?? null, subtitle: r.subtitle ?? null, link: r.link ?? null, position: r.position ?? 0, active: r.active ?? true };
 }

@@ -82,14 +82,12 @@ export function CartDrawer() {
                       Les vêtements sur commande demandent un acompte de 50 %. Livraison calculée à l'étape suivante.
                     </p>
                   )}
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    <ButtonLink href="/panier" variant="soft" onClick={closeCart}>
-                      Voir le panier
-                    </ButtonLink>
-                    <ButtonLink href="/commande" onClick={closeCart} aria-disabled={totals.hasStockIssue}>
-                      Commander
-                    </ButtonLink>
-                  </div>
+                  <ButtonLink href="/commande" size="lg" className="mt-4 w-full" onClick={closeCart} aria-disabled={totals.hasStockIssue}>
+                    Passer ma commande
+                  </ButtonLink>
+                  <ButtonLink href="/panier" variant="soft" className="mt-2 w-full" onClick={closeCart}>
+                    Voir le panier
+                  </ButtonLink>
                 </div>
               </>
             )}

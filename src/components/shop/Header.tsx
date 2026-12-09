@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { IconButton, useMounted } from "@/components/ui";
 import { cn } from "@/lib/format";
 import { useCart, useUi } from "@/store/cart";
@@ -97,7 +98,9 @@ export function Header() {
         </div>
       </div>
 
-      {/* Menu mobile */}
+      {/* Menu mobile : rendu hors de l'en-tête (son flou d'arrière-plan
+          enfermerait le panneau dans sa hauteur et laisserait la page transparaître) */}
+      {mounted && createPortal(
       <AnimatePresence>
         {menu && (
           <>
@@ -110,7 +113,7 @@ export function Header() {
             />
             <motion.nav
               aria-label="Menu mobile"
-              className="fixed inset-y-0 left-0 z-50 flex w-[86%] max-w-sm flex-col bg-white px-5 pb-8 pt-4 md:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-white px-5 pb-8 pt-4 shadow-[0_0_60px_-10px_rgb(72_40_10/0.35)] md:hidden"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
@@ -149,7 +152,8 @@ export function Header() {
             </motion.nav>
           </>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body)}
     </header>
   );
 }
