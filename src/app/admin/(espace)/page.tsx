@@ -72,7 +72,7 @@ export default async function DashboardPage() {
           <Panel title="Ventes par univers">
             <Bars data={[
               { label: "Vêtements", value: byU.studio, display: gnf(byU.studio) },
-              { label: "Bijoux", value: byU.bijoux, display: gnf(byU.bijoux) },
+              { label: "Accessoires", value: byU.bijoux, display: gnf(byU.bijoux) },
               { label: "Home", value: byU.maison, display: gnf(byU.maison) },
             ]} />
             <p className="mt-3 text-xs text-muted">Montants commandés, hors annulations.</p>

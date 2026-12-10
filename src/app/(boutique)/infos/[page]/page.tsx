@@ -31,7 +31,7 @@ const pages = (fee: string): Record<string, { title: string; intro: string; sect
     intro: "[Texte définitif à rédiger et à valider par la boutique.]",
     sections: [
       { h: "Prix", p: ["Les prix sont indiqués en francs guinéens (GNF)."] },
-      { h: "Paiement", p: ["Vêtements confectionnés sur commande : acompte de 50 % avant la confection, solde à la livraison.", "Bijoux et Home en stock : paiement intégral par Orange Money avant livraison, ou paiement à la livraison lorsque ce mode est proposé.", "Les paiements Orange Money sont vérifiés manuellement. La commande est confirmée après vérification."] },
+      { h: "Paiement", p: ["Vêtements confectionnés sur commande : acompte de 50 % avant la confection, solde à la livraison.", "Accessoires et Home en stock : paiement intégral par Orange Money avant livraison, ou paiement à la livraison lorsque ce mode est proposé.", "Les paiements Orange Money sont vérifiés manuellement. La commande est confirmée après vérification."] },
       { h: "Commande", p: ["Chaque commande reçoit une référence unique au format HOK-AAAAMMJJ-XXXX, qui reste attribuée même en cas d'annulation.", "Une commande non payée est annulée au bout de 24 heures."] },
       { h: "Vêtements sur mesure", p: ["Chaque robe est confectionnée à vos mesures. La confection démarre après réception de l'acompte et de vos mesures."] },
     ],

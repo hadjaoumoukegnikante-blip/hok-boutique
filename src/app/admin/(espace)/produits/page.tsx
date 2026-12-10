@@ -10,7 +10,7 @@ import { requireStaff } from "@/lib/supabase/staff";
 const filters = [
   { key: "tous", label: "Tous" },
   { key: "studio", label: "Vêtements" },
-  { key: "bijoux", label: "Bijoux" },
+  { key: "bijoux", label: "Accessoires" },
   { key: "maison", label: "Home" },
 ];
 

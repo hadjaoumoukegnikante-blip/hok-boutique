@@ -57,7 +57,7 @@ export async function slideAction(form: FormData) {
   refresh();
 }
 
-/** Photo de couverture d'un univers (Studio, Jewelry, Home). path vide = retirer. */
+/** Photo de couverture d'un univers (Studio, Accessories, Home). path vide = retirer. */
 export async function setCoverAction(univers: string, path: string | null) {
   await requireStaff(["admin", "superviseur"]);
   const db = await supabaseServer();

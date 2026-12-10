@@ -14,7 +14,7 @@ import { useCart, useUi } from "@/store/cart";
 export const navItems = [
   { href: "/", label: "Accueil" },
   { href: "/vetements", label: "Vêtements" },
-  { href: "/bijoux", label: "Bijoux" },
+  { href: "/accessoires", label: "Accessoires" },
   { href: "/maison", label: "Home" },
   { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },

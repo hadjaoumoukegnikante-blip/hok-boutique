@@ -18,11 +18,11 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "H.O.K Boutique · Fashion, Home, Jewelry",
+    default: "H.O.K Boutique · Fashion, Home, Accessories",
     template: "%s · H.O.K Boutique",
   },
   description:
-    "Vêtements confectionnés sur commande, bijoux et bougies. Boutique en ligne à Conakry, Guinée.",
+    "Vêtements confectionnés sur commande, accessoires et bougies. Boutique en ligne à Conakry, Guinée.",
   icons: { icon: "/logo-hok.png" },
 };
 

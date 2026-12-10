@@ -6,7 +6,7 @@ import "server-only";
 import { cache } from "react";
 import { rowsToRules, rowsToUnivers, rowsToZones, rowToProduct, rowToSettings, rowToSlide } from "./db";
 import { supabasePublic } from "./supabase/public";
-import type { HomeSlide, Product, ShopData, Univers, UniversKey } from "./types";
+import type { HomeSlide, Product, Review, ShopData, Univers, UniversKey } from "./types";
 
 export const getShopData = cache(async (): Promise<ShopData> => {
   const db = supabasePublic();
@@ -34,7 +34,9 @@ export async function getUnivers(): Promise<Univers[]> {
 }
 
 export async function getUniversBySlug(slug: string): Promise<Univers | undefined> {
-  return (await getUnivers()).find((u) => u.slug === slug);
+  const list = await getUnivers();
+  // « accessoires » remplace « bijoux » : l'adresse marche avant comme après le renommage en base
+  return list.find((u) => u.slug === slug) ?? (slug === "accessoires" ? list.find((u) => u.key === "bijoux") : undefined);
 }
 
 export async function getProducts(filter?: { univers?: UniversKey; subcategory?: string }): Promise<Product[]> {
@@ -63,4 +65,17 @@ export async function getFeaturedProducts(): Promise<Product[]> {
   const { products } = await getShopData();
   const rank = (p: Product) => (p.isNew ? 0 : 1) + (p.outOfStock || p.available === 0 ? 2 : 0);
   return [...products].sort((a, b) => rank(a) - rank(b)).slice(0, 8);
+}
+
+/** Avis publiés d'un produit (les avis en attente ne sont jamais renvoyés). */
+export async function getReviews(productId: string): Promise<Review[]> {
+  const { data, error } = await supabasePublic()
+    .from("product_reviews")
+    .select("id, name, rating, comment, verified, created_at")
+    .eq("product_id", productId)
+    .eq("status", "publie")
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) return [];
+  return (data ?? []).map((r) => ({ id: r.id, name: r.name, rating: r.rating, comment: r.comment, verified: r.verified, createdAt: r.created_at }));
 }

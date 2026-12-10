@@ -33,6 +33,11 @@ export interface CartTotals {
   hasStockIssue: boolean;
 }
 
+/** Pièce sur mesure : vêtement H.O.K Studio sur commande (mesures, une pièce par ligne). */
+export function isTailored(p: Product) {
+  return p.status === "sur_commande" && p.univers === "studio";
+}
+
 export function isMadeToOrder(p: Product) {
   return p.status === "sur_commande";
 }

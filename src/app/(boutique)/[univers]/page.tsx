@@ -7,7 +7,8 @@ import { getProducts, getUnivers, getUniversBySlug } from "@/lib/api";
 
 export async function generateStaticParams() {
   const u = await getUnivers();
-  return u.map((x) => ({ univers: x.slug }));
+  // « accessoires » toujours généré : l'univers Bijoux est renommé Accessoires
+  return [...new Set([...u.map((x) => x.slug), "accessoires"])].map((univers) => ({ univers }));
 }
 
 export const dynamicParams = false;

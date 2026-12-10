@@ -7,7 +7,7 @@ const cols = [
     title: "Boutique",
     links: [
       { href: "/vetements", label: "Vêtements" },
-      { href: "/bijoux", label: "Bijoux" },
+      { href: "/accessoires", label: "Accessoires" },
       { href: "/maison", label: "Home" },
       { href: "/recherche", label: "Rechercher" },
     ],

@@ -23,7 +23,7 @@ export function NewArrivals({ products, title = "Nouveautés" }: { products: Pro
           options={[
             { value: "tous", label: "Tout" },
             { value: "studio", label: "Vêtements" },
-            { value: "bijoux", label: "Bijoux" },
+            { value: "bijoux", label: "Accessoires" },
             { value: "maison", label: "Home" },
           ]}
         />

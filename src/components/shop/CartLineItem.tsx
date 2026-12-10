@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Badge, ProductVisual, QtyStepper } from "@/components/ui";
 import { useUniversOf } from "./ShopData";
 import { gnf } from "@/lib/format";
-import { measurementsLabel, variantLabel, type PricedLine } from "@/lib/pricing";
+import { isTailored, measurementsLabel, variantLabel, type PricedLine } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
 
 export function CartLineItem({ item, compact = false }: { item: PricedLine; compact?: boolean }) {
@@ -31,7 +31,7 @@ export function CartLineItem({ item, compact = false }: { item: PricedLine; comp
         )}
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {item.madeToOrder ? (
-            <Badge tone="brun" className="px-2.5 py-0.5 text-[11px]">Sur commande · 50 %</Badge>
+            <Badge tone="brun" className="px-2.5 py-0.5 text-[11px]">Sur commande</Badge>
           ) : product.status === "precommande" ? (
             <Badge tone="bordeaux" className="px-2.5 py-0.5 text-[11px]">Précommande</Badge>
           ) : (
@@ -39,14 +39,14 @@ export function CartLineItem({ item, compact = false }: { item: PricedLine; comp
           )}
           {item.overStock && (
             <Badge tone="danger" className="px-2.5 py-0.5 text-[11px]">
-              {item.madeToOrder ? "Tissu insuffisant pour cette pièce" : `Seulement ${product.available ?? product.stock} disponible(s)`}
+              {item.madeToOrder && product.fabric ? "Tissu insuffisant pour cette pièce" : `Seulement ${product.available ?? product.stock} disponible(s)`}
             </Badge>
           )}
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-2">
           <p className="text-[15px] font-semibold tabular-nums">{gnf(item.lineTotal)}</p>
           <div className="flex items-center gap-1">
-            {item.madeToOrder ? (
+            {isTailored(product) ? (
               <span className="px-2 text-[13px] text-muted">1 pièce</span>
             ) : (
               <QtyStepper size="sm" value={line.qty} max={max} onChange={(v) => setQty(line.key, v)} />

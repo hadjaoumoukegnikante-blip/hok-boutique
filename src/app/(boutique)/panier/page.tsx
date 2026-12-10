@@ -23,7 +23,7 @@ export default function CartPage() {
           <ShoppingBag className="size-8" strokeWidth={1.3} />
         </div>
         <h1 className="title-serif mt-6 text-[44px]">Votre panier est vide</h1>
-        <p className="mt-2 text-muted">Un seul panier pour la mode, les bijoux et la maison.</p>
+        <p className="mt-2 text-muted">Un seul panier pour la mode, les accessoires et la maison.</p>
         <ButtonLink href="/" size="lg" className="mt-7">Continuer mes achats</ButtonLink>
       </Container>
     );

@@ -5,7 +5,7 @@ import { getSettingsBundle } from "@/lib/admin-data";
 import { requireStaff } from "@/lib/supabase/staff";
 import type { UniversKey } from "@/lib/types";
 
-const names: Record<UniversKey, string> = { studio: "H.O.K Studio · Vêtements", bijoux: "H.O.K Jewelry · Bijoux", maison: "H.O.K Home" };
+const names: Record<UniversKey, string> = { studio: "H.O.K Studio · Vêtements", bijoux: "H.O.K Accessories · Accessoires", maison: "H.O.K Home" };
 const check = "size-4 accent-[#683C11]";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {

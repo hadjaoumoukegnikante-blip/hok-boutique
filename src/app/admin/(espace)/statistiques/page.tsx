@@ -60,7 +60,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       </div>
       <div className="mt-5 grid gap-5 [&>*]:min-w-0 lg:grid-cols-2">
         <Panel title="Ventes par catégorie">
-          <Bars data={[{ label: "Vêtements", value: byU.studio, display: gnf(byU.studio) }, { label: "Bijoux", value: byU.bijoux, display: gnf(byU.bijoux) }, { label: "Home", value: byU.maison, display: gnf(byU.maison) }]} />
+          <Bars data={[{ label: "Vêtements", value: byU.studio, display: gnf(byU.studio) }, { label: "Accessoires", value: byU.bijoux, display: gnf(byU.bijoux) }, { label: "Home", value: byU.maison, display: gnf(byU.maison) }]} />
         </Panel>
         <Panel title="Produits les plus vendus">
           {top.length ? <Bars data={top.map(([name, q]) => ({ label: name, value: q, display: `${q} vendu${q > 1 ? "s" : ""}` }))} /> : <p className="text-sm text-muted">Aucune vente sur la période.</p>}

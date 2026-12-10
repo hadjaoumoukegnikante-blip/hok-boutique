@@ -5,7 +5,7 @@ import { listPromos } from "@/lib/admin-data";
 import { dateFr, gnf } from "@/lib/format";
 import { requireStaff } from "@/lib/supabase/staff";
 
-const uLabel: Record<string, string> = { studio: "Vêtements", bijoux: "Bijoux", maison: "Home" };
+const uLabel: Record<string, string> = { studio: "Vêtements", bijoux: "Accessoires", maison: "Home" };
 
 export default async function PromotionsPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   await requireStaff(["admin", "superviseur"]);
@@ -62,7 +62,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
               <Field label="Fin" htmlFor="end"><input id="end" name="end" type="date" className="field" /></Field>
               <Field label="Utilisations max." htmlFor="max"><input id="max" name="max" type="number" min={0} className="field" /></Field>
               <Field label="Univers éligible" htmlFor="univers">
-                <select id="univers" name="univers" className="field"><option value="tous">Tout</option><option value="studio">Vêtements</option><option value="bijoux">Bijoux</option><option value="maison">Home</option></select>
+                <select id="univers" name="univers" className="field"><option value="tous">Tout</option><option value="studio">Vêtements</option><option value="bijoux">Accessoires</option><option value="maison">Home</option></select>
               </Field>
             </div>
             <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" name="cumul" className="size-4 accent-[#683C11]" /> Cumulable avec d'autres réductions</label>

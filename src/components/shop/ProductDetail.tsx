@@ -8,18 +8,21 @@ import { Badge, Button, ButtonLink, ChipGroup, QtyStepper } from "@/components/u
 import { availableQty } from "@/lib/availability";
 import { useShopData, useUniversOf, useWhatsapp } from "./ShopData";
 import { ProductGallery } from "./ProductGallery";
+import { Stars } from "./Reviews";
 import { emptyMeasurements, MeasurementsForm, measurementsValid, type MeasureMode } from "./MeasurementsForm";
 import { cn, gnf, productStatusMeta } from "@/lib/format";
 import { measurementsFor } from "@/lib/sizes";
 import type { Measurements, Product, VariantKind } from "@/lib/types";
 import { useCart, useUi } from "@/store/cart";
 
-export function ProductDetail({ product }: { product: Product }) {
+export function ProductDetail({ product, rating }: { product: Product; rating?: { avg: number; count: number } }) {
   const u = useUniversOf()(product.univers);
   const { rules } = useShopData();
   const whatsappLink = useWhatsapp();
   const meta = productStatusMeta[product.status];
   const made = product.status === "sur_commande";
+  // Mesures, taille de référence et pièce unique : uniquement pour les vêtements
+  const tailored = made && product.univers === "studio";
   const available = availableQty(product);
   const unavailable = available <= 0;
   const deposit = Math.round(product.price * (rules[product.univers]?.depositRate ?? 0));
@@ -38,7 +41,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
   const missing = product.variants.filter((g) => !selection[g.kind]);
   const maxQty = product.status === "en_stock" ? available : undefined;
-  const measuresMissing = made && mode === "site" && !measurementsValid(measures);
+  const measuresMissing = tailored && mode === "site" && !measurementsValid(measures);
 
   const onAdd = () => {
     setTried(true);
@@ -53,13 +56,13 @@ export function ProductDetail({ product }: { product: Product }) {
     }
     add({
       productId: product.id,
-      qty: made ? 1 : qty,
+      qty: tailored ? 1 : qty,
       selection,
       fabric: made && product.fabrics?.length ? fabric : undefined,
-      measurements: made && mode === "site" ? measures : undefined,
-      measurementsByWhatsapp: made && mode === "whatsapp" ? true : undefined,
+      measurements: tailored && mode === "site" ? measures : undefined,
+      measurementsByWhatsapp: tailored && mode === "whatsapp" ? true : undefined,
     });
-    if (made) {
+    if (tailored) {
       setMeasures(emptyMeasurements);
       setSelection({});
       setTried(false);
@@ -78,7 +81,7 @@ export function ProductDetail({ product }: { product: Product }) {
   return (
     <div className="grid gap-8 pb-28 md:grid-cols-[1.1fr_1fr] md:gap-12 md:pb-0 lg:gap-16">
       {/* Galerie */}
-      <div className="md:sticky md:top-24 md:self-start">
+      <div className="min-w-0 md:sticky md:top-24 md:self-start">
         <ProductGallery
           images={product.images}
           alt={product.name}
@@ -88,7 +91,7 @@ export function ProductDetail({ product }: { product: Product }) {
       </div>
 
       {/* Informations */}
-      <div>
+      <div className="min-w-0">
         <nav aria-label="Fil d'Ariane" className="text-xs font-semibold uppercase tracking-[0.14em] text-brun">
           <Link href={`/${u.slug}`} className="hover:underline">{u.brand}</Link>
           <span className="mx-1.5 text-muted">·</span>
@@ -97,6 +100,12 @@ export function ProductDetail({ product }: { product: Product }) {
           </Link>
         </nav>
         <h1 className="title-serif mt-3 text-[40px] leading-[1.05] md:text-[52px]">{product.name}</h1>
+        {rating && (
+          <a href="#avis" className="mt-2 inline-flex items-center gap-2 text-sm text-soft hover:text-brun">
+            <Stars value={rating.avg} />
+            <span>{rating.avg.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}/5 · {rating.count} avis</span>
+          </a>
+        )}
         <div className="mt-3 flex items-baseline justify-between gap-4">
           <p className="text-2xl font-semibold tabular-nums">{gnf(product.price)}</p>
           <p className="text-xs text-muted">Réf. {product.ref}</p>
@@ -121,7 +130,7 @@ export function ProductDetail({ product }: { product: Product }) {
         )}
         {made && (
           <p className={cn("mt-2 text-sm", available === 0 ? "text-danger" : available <= 1 ? "text-bordeaux" : "text-ok")}>
-            {product.outOfStock ? "Rupture de stock" : available === 0 ? "Tissu épuisé pour ce modèle" : available === 1 ? "Tissu disponible pour une dernière pièce" : "Disponible à la confection"}
+            {product.outOfStock ? "Rupture de stock" : !product.fabric ? (available === 0 ? "Indisponible" : "Réalisé sur commande") : available === 0 ? "Tissu épuisé pour ce modèle" : available === 1 ? "Tissu disponible pour une dernière pièce" : "Disponible à la confection"}
           </p>
         )}
         {product.status === "en_stock" && (
@@ -143,7 +152,7 @@ export function ProductDetail({ product }: { product: Product }) {
                       <span className="font-normal text-muted"> · {g.options.find((o) => o.value === selection[g.kind])?.label}</span>
                     )}
                   </p>
-                  {g.kind === "taille" && made && <Link href="/infos/guide-des-tailles" className="text-[13px] text-brun hover:underline">Guide des tailles</Link>}
+                  {g.kind === "taille" && tailored && <Link href="/infos/guide-des-tailles" className="text-[13px] text-brun hover:underline">Guide des tailles</Link>}
                 </div>
                 {g.options.some((o) => o.hex) ? (
                   <div role="radiogroup" aria-label={g.label} className="flex flex-wrap gap-3">
@@ -172,7 +181,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   />
                 )}
                 {err && <p className="mt-2 text-xs text-danger">Choisissez une option.</p>}
-                {g.kind === "taille" && (
+                {g.kind === "taille" && tailored && (
                   <SizeMeasures size={g.options.find((o) => o.value === selection.taille)?.label} />
                 )}
               </div>
@@ -191,11 +200,11 @@ export function ProductDetail({ product }: { product: Product }) {
             </div>
           ) : null}
 
-          {made && !unavailable && (
+          {tailored && !unavailable && (
             <div id="vos-mesures" className="scroll-mt-28"><MeasurementsForm mode={mode} onMode={setMode} value={measures} onChange={setMeasures} showErrors={tried && measuresMissing} /></div>
           )}
 
-          {!made && !unavailable && (
+          {!tailored && !unavailable && (
             <div className="flex items-center justify-between">
               <p className="text-[15px] font-semibold">Quantité</p>
               <QtyStepper value={qty} onChange={setQty} max={maxQty} />
@@ -253,7 +262,7 @@ export function ProductDetail({ product }: { product: Product }) {
         {/* Actions (bureau) */}
         <div className="mt-7 hidden gap-3 md:flex">
           {unavailable ? (
-            <Button size="lg" className="flex-1" disabled>{product.outOfStock ? "Rupture de stock" : made ? "Tissu épuisé" : "Indisponible"}</Button>
+            <Button size="lg" className="flex-1" disabled>{product.outOfStock ? "Rupture de stock" : made && product.fabric ? "Tissu épuisé" : "Indisponible"}</Button>
           ) : (
             <Button size="lg" className="flex-1" onClick={onAdd}>Ajouter au panier</Button>
           )}
@@ -273,8 +282,10 @@ export function ProductDetail({ product }: { product: Product }) {
           </Accordion>
           <Accordion title="Retours et échanges">
             <p>
-              {made
+              {tailored
                 ? "Les vêtements confectionnés sur mesure ne sont ni repris ni échangés."
+                : made
+                ? "Les articles réalisés sur commande ne sont ni repris ni échangés."
                 : "Retour possible pour un article intact, frais de retour à la charge du client."}{" "}
               <Link href="/infos/retours" className="text-brun underline">Voir la politique de retour</Link>.
             </p>
@@ -302,7 +313,7 @@ export function ProductDetail({ product }: { product: Product }) {
           <MessageCircle className="size-[22px]" strokeWidth={1.7} />
         </a>
         <Button size="lg" className="flex-1" onClick={onAdd} disabled={unavailable}>
-          {unavailable ? (product.outOfStock ? "Rupture de stock" : made ? "Tissu épuisé" : "Indisponible") : "Ajouter au panier"}
+          {unavailable ? (product.outOfStock ? "Rupture de stock" : made && product.fabric ? "Tissu épuisé" : "Indisponible") : "Ajouter au panier"}
         </Button>
       </div>
     </div>

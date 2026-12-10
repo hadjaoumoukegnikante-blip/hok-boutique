@@ -5,7 +5,7 @@ import { listMaterials, listProducts } from "@/lib/admin-data";
 import { gnf } from "@/lib/format";
 import { requireStaff } from "@/lib/supabase/staff";
 
-const label = { studio: "Vêtements", bijoux: "Bijoux", maison: "Home" } as Record<string, string>;
+const label = { studio: "Vêtements", bijoux: "Accessoires", maison: "Home" } as Record<string, string>;
 
 export default async function MaterialsPage() {
   const me = await requireStaff(["admin", "superviseur", "atelier"]);
@@ -66,7 +66,7 @@ export default async function MaterialsPage() {
               <label className="col-span-2 text-[13px] font-medium text-soft">Nom<input name="name" required className="field mt-1.5" placeholder="Ex. Tissu bleu" /></label>
               <label className="text-[13px] font-medium text-soft">Code<input name="id" required className="field mt-1.5 uppercase" placeholder="TIS-BLEU" /></label>
               <label className="text-[13px] font-medium text-soft">Univers
-                <select name="univers" className="field mt-1.5"><option value="studio">Vêtements</option><option value="bijoux">Bijoux</option><option value="maison">Home</option></select>
+                <select name="univers" className="field mt-1.5"><option value="studio">Vêtements</option><option value="bijoux">Accessoires</option><option value="maison">Home</option></select>
               </label>
               <label className="text-[13px] font-medium text-soft">Unité<input name="unit" className="field mt-1.5" placeholder="m, kg, pièce" /></label>
               <label className="text-[13px] font-medium text-soft">Quantité<input name="quantity" type="number" step="0.1" min={0} className="field mt-1.5" /></label>

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductDetail } from "@/components/shop/ProductDetail";
+import { Reviews } from "@/components/shop/Reviews";
 import { Container, Reveal } from "@/components/ui";
-import { getProduct, getProducts, getShopData } from "@/lib/api";
+import { getProduct, getProducts, getReviews, getShopData } from "@/lib/api";
 
 export const revalidate = 30;
 
@@ -19,11 +20,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const product = await getProduct((await params).slug);
   if (!product) notFound();
-  const related = (await getProducts({ univers: product.univers })).filter((p) => p.id !== product.id).slice(0, 4);
+  const [all, reviews] = await Promise.all([getProducts({ univers: product.univers }), getReviews(product.id)]);
+  const related = all.filter((p) => p.id !== product.id).slice(0, 4);
+  const rating = reviews.length ? { avg: reviews.reduce((s, r) => s + r.rating, 0) / reviews.length, count: reviews.length } : undefined;
 
   return (
     <Container className="pt-6 md:pt-10">
-      <ProductDetail product={product} />
+      <ProductDetail product={product} rating={rating} />
+      <Reviews productId={product.id} productName={product.name} reviews={reviews} />
       {related.length > 0 && (
         <section className="pt-24">
           <Reveal>

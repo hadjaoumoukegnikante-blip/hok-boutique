@@ -44,7 +44,7 @@ export default async function HomePage() {
             {shop.tagline}
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-[#5E4B3A] md:text-[19px]">
-            Vêtements confectionnés sur commande, bijoux et bougies. Livraison à Conakry.
+            Vêtements confectionnés sur commande, accessoires et bougies. Livraison à Conakry.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/vetements" size="lg">Découvrir la collection</ButtonLink>
@@ -72,7 +72,7 @@ export default async function HomePage() {
             <span className="text-[#8A7663]">Une seule boutique.</span>
           </h2>
           <p className="max-w-sm text-base leading-relaxed text-[#5E4B3A]">
-            Composez un seul panier avec des articles de la mode, des bijoux et de la maison.
+            Composez un seul panier avec des articles de la mode, des accessoires et de la maison.
           </p>
         </Reveal>
         <div className="grid gap-5 md:grid-cols-3">

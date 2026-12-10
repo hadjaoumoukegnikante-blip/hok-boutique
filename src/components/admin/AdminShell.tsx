@@ -20,7 +20,7 @@ import {
   Truck,
   UserCog,
   Users,
-  X, House } from "lucide-react";
+  X, House, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -46,6 +46,7 @@ const groups = [
     items: [
       { href: "/admin/produits", label: "Produits", icon: Package },
       { href: "/admin/accueil", label: "Page d'accueil", icon: House },
+      { href: "/admin/avis", label: "Avis clientes", icon: Star },
       { href: "/admin/categories", label: "Catégories", icon: Layers },
       { href: "/admin/promotions", label: "Promotions", icon: Percent },
     ],

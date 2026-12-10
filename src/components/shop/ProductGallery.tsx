@@ -46,7 +46,7 @@ export function ProductGallery({
   }, []);
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       <div className="group relative overflow-hidden rounded-[28px]">
         <div ref={track} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth" aria-roledescription="carrousel" aria-label={`Photos de ${alt}`}>
           {slides.map((src, i) => (

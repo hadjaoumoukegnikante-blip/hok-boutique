@@ -40,7 +40,7 @@ export interface Univers {
   key: UniversKey;
   slug: string; // segment d'URL
   label: string; // libellé du menu
-  brand: string; // H.O.K Studio, H.O.K Jewelry, H.O.K Home
+  brand: string; // H.O.K Studio, H.O.K Accessories, H.O.K Home
   tagline: string;
   cover?: string; // photo de couverture (URL publique), modifiable dans l'admin
   subcategories: SubCategory[];
@@ -241,4 +241,13 @@ export interface Order {
   splitDelivery: boolean;
   invoiceNumber: string;
   expiresAt?: string | null;
+}
+
+export interface Review {
+  id: string;
+  name: string;
+  rating: number; // 1 à 5
+  comment: string;
+  verified: boolean; // achat vérifié (référence + téléphone)
+  createdAt: string;
 }

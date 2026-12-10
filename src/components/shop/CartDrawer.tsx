@@ -58,7 +58,7 @@ export function CartDrawer() {
                   <ShoppingBag className="size-7" strokeWidth={1.4} />
                 </div>
                 <p className="mt-5 font-serif text-2xl">Votre panier est vide</p>
-                <p className="mt-2 text-sm text-muted">Découvrez nos trois univers : mode, bijoux et maison.</p>
+                <p className="mt-2 text-sm text-muted">Découvrez nos trois univers : mode, accessoires et maison.</p>
                 <ButtonLink href="/vetements" className="mt-6" onClick={closeCart}>
                   Découvrir la collection
                 </ButtonLink>
