@@ -68,7 +68,7 @@ export default async function HomeAdminPage() {
 
       <Panel title="Bandeau défilant" className="mb-5">
         <p className="mb-4 text-sm text-muted">
-          Images de produits <b className="font-semibold">sans fond</b> (PNG ou WebP détourés) qui défilent entre le haut de l'accueil et « Nos pièces du moment ». Mélangez les univers : robes, bijoux, bougies… La transparence est conservée à l'envoi. Lien facultatif (ex. /accessoires).
+          Images de produits <b className="font-semibold">sans fond</b> (PNG détourés de préférence) qui défilent entre le haut de l'accueil et « Nos pièces du moment ». Mélangez les univers : robes, bijoux, bougies… Si une image a un fond uni clair (blanc, beige, gris), il est effacé automatiquement à l'envoi ; une photo avec décor reste telle quelle. Lien facultatif (ex. /accessoires).
         </p>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {strip.map((s, i) => (

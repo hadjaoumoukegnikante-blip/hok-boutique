@@ -40,8 +40,8 @@ export function SlideUploader({ kind = "slide" }: { kind?: "slide" | "strip" }) 
     <label className="press mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-brun/20 bg-ecru px-5 py-7 text-center text-sm text-soft hover:border-brun/40">
       {busy ? <Loader2 className="size-7 animate-spin text-brun" /> : <ImagePlus className="size-7 text-brun" strokeWidth={1.4} />}
       {busy ? "Envoi en cours" : strip ? "Ajouter des images détourées" : "Ajouter des photos éditoriales"}
-      <span className="text-xs text-muted">{strip ? "PNG ou WebP sans fond. Plusieurs images possibles d'un coup." : "JPG, PNG ou WebP. Plusieurs photos possibles d'un coup."}</span>
-      <input type="file" accept={strip ? "image/png,image/webp" : "image/jpeg,image/png,image/webp"} multiple className="sr-only" disabled={busy} onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
+      <span className="text-xs text-muted">{strip ? "PNG détouré de préférence ; un fond uni clair est effacé automatiquement. Plusieurs images d'un coup." : "JPG, PNG ou WebP. Plusieurs photos possibles d'un coup."}</span>
+      <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy} onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
     </label>
   );
 }
