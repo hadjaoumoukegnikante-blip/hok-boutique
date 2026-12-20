@@ -94,9 +94,9 @@ export function OrderView({ order }: { order: Order }) {
               <span>
                 {l.name} × {l.qty}
                 {l.variantLabel && <span className="block text-xs text-muted">{l.variantLabel}</span>}
-                {l.madeToOrder && (
+                {l.madeToOrder && l.univers === "studio" && (
                   <span className="block text-xs text-soft">
-                    {l.measurementsByWhatsapp ? "Mesures à envoyer sur WhatsApp" : l.measurements ? `Mesures : ${l.measurements.poitrine} / ${l.measurements.taille} / ${l.measurements.hanches} / ${l.measurements.longueur} cm` : ""}
+                    {l.measurementsByWhatsapp ? "Mesures à envoyer sur WhatsApp" : l.measurements ? `Mesures : ${l.measurements.poitrine} / ${l.measurements.taille} / ${l.measurements.hanches} / ${l.measurements.longueur} cm` : "Taille standard"}
                   </span>
                 )}
               </span>

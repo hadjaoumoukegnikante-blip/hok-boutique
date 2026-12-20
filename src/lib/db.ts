@@ -39,6 +39,7 @@ export function rowToProduct(r: Row): Product {
     active: r.active ?? true,
     isDemo: r.is_demo ?? false,
     outOfStock: r.out_of_stock ?? false,
+    modelInfo: r.model_info ?? null,
   };
 }
 
@@ -151,5 +152,5 @@ export function rowToOrder(r: Row): Order {
 }
 
 export function rowToSlide(r: Row): HomeSlide {
-  return { id: r.id, path: r.path, image: imageUrl(r.path), title: r.title ?? null, subtitle: r.subtitle ?? null, link: r.link ?? null, position: r.position ?? 0, active: r.active ?? true };
+  return { id: r.id, path: r.path, image: imageUrl(r.path), title: r.title ?? null, subtitle: r.subtitle ?? null, link: r.link ?? null, position: r.position ?? 0, active: r.active ?? true, kind: r.kind === "strip" ? "strip" : "slide" };
 }

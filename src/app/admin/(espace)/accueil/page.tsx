@@ -10,7 +10,9 @@ const btn = "press grid size-9 shrink-0 place-items-center rounded-full bg-white
 
 export default async function HomeAdminPage() {
   await requireStaff(["admin", "superviseur"]);
-  const [slides, { univers }] = await Promise.all([listSlides(), getCatalogMeta()]);
+  const [all, { univers }] = await Promise.all([listSlides(), getCatalogMeta()]);
+  const slides = all.filter((s) => s.kind === "slide");
+  const strip = all.filter((s) => s.kind === "strip");
 
   return (
     <>
@@ -62,6 +64,51 @@ export default async function HomeAdminPage() {
           {slides.length === 0 && <li className="rounded-3xl bg-ecru px-4 py-6 text-center text-sm text-muted">Aucune photo pour l'instant : l'accueil affiche un visuel neutre.</li>}
         </ul>
         <SlideUploader />
+      </Panel>
+
+      <Panel title="Bandeau défilant" className="mb-5">
+        <p className="mb-4 text-sm text-muted">
+          Images de produits <b className="font-semibold">sans fond</b> (PNG ou WebP détourés) qui défilent entre le haut de l'accueil et « Nos pièces du moment ». Mélangez les univers : robes, bijoux, bougies… La transparence est conservée à l'envoi. Lien facultatif (ex. /accessoires).
+        </p>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {strip.map((s, i) => (
+            <li key={s.id} className={`rounded-3xl bg-ecru p-3 ${s.active ? "" : "opacity-60"}`}>
+              <div className="grid h-28 place-items-center rounded-2xl bg-[repeating-conic-gradient(#f3ece2_0_25%,#fff_0_50%)] bg-[length:16px_16px]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={s.image} alt="" className="max-h-24 max-w-full object-contain" />
+              </div>
+              <form action={slideAction} className="mt-2">
+                <input type="hidden" name="op" value="save" /><input type="hidden" name="id" value={s.id} />
+                <input type="hidden" name="title" value={s.title ?? ""} /><input type="hidden" name="subtitle" value="" />
+                <label className="sr-only" htmlFor={`sl-${s.id}`}>Lien</label>
+                <div className="flex gap-1">
+                  <input id={`sl-${s.id}`} name="link" defaultValue={s.link ?? ""} placeholder="Lien (facultatif)" className="field h-9 min-w-0 bg-white px-3 text-xs" />
+                  <button type="submit" aria-label="Enregistrer le lien" className={btn}><Check className="size-4" /></button>
+                </div>
+              </form>
+              <div className="mt-2 flex flex-wrap items-center gap-1">
+                <form action={slideAction}>
+                  <input type="hidden" name="op" value="move" /><input type="hidden" name="id" value={s.id} /><input type="hidden" name="to" value={i - 1} />
+                  <button type="submit" aria-label="Avancer" disabled={i === 0} className={btn}><ArrowUp className="size-4 -rotate-90" /></button>
+                </form>
+                <form action={slideAction}>
+                  <input type="hidden" name="op" value="move" /><input type="hidden" name="id" value={s.id} /><input type="hidden" name="to" value={i + 1} />
+                  <button type="submit" aria-label="Reculer" disabled={i === strip.length - 1} className={btn}><ArrowDown className="size-4 -rotate-90" /></button>
+                </form>
+                <form action={slideAction}>
+                  <input type="hidden" name="op" value="toggle" /><input type="hidden" name="id" value={s.id} /><input type="hidden" name="active" value={String(!s.active)} />
+                  <button type="submit" className="press h-9 rounded-full bg-white px-2.5 text-[11px] font-semibold text-brun hover:bg-sable">{s.active ? "Masquer" : "Afficher"}</button>
+                </form>
+                <form action={slideAction}>
+                  <input type="hidden" name="op" value="delete" /><input type="hidden" name="id" value={s.id} />
+                  <button type="submit" aria-label="Supprimer l'image" className={`${btn} text-bordeaux`}><Trash className="size-4" /></button>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {strip.length === 0 && <p className="rounded-3xl bg-ecru px-4 py-6 text-center text-sm text-muted">Aucune image : le bandeau n'apparaît pas sur l'accueil.</p>}
+        <SlideUploader kind="strip" />
       </Panel>
 
       <Panel title="Couvertures des univers">

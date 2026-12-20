@@ -2,15 +2,17 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { Segmented } from "@/components/ui";
+import { Button, Segmented } from "@/components/ui";
 import type { Product, UniversKey } from "@/lib/types";
 import { ProductCard } from "./ProductCard";
 
 type F = "tous" | UniversKey;
 
-export function NewArrivals({ products, title = "Nouveautés" }: { products: Product[]; title?: string }) {
+export function NewArrivals({ products, title = "Nouveautés", initial = 4 }: { products: Product[]; title?: string; initial?: number }) {
   const [f, setF] = useState<F>("tous");
-  const list = f === "tous" ? products : products.filter((p) => p.univers === f);
+  const [shown, setShown] = useState(initial);
+  const all = f === "tous" ? products : products.filter((p) => p.univers === f);
+  const list = all.slice(0, shown);
   return (
     <div>
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
@@ -18,7 +20,7 @@ export function NewArrivals({ products, title = "Nouveautés" }: { products: Pro
         <Segmented<F>
           label="Filtrer par univers"
           value={f}
-          onChange={setF}
+          onChange={(v) => { setF(v); setShown(initial); }}
           className="w-full sm:w-auto"
           options={[
             { value: "tous", label: "Tout" },
@@ -45,6 +47,11 @@ export function NewArrivals({ products, title = "Nouveautés" }: { products: Pro
         </AnimatePresence>
       </motion.div>
       {list.length === 0 && <p className="py-8 text-center text-sm text-muted">Bientôt de nouvelles pièces dans cet univers.</p>}
+      {all.length > shown && (
+        <div className="mt-7 text-center">
+          <Button variant="soft" size="lg" onClick={() => setShown((n) => n + 4)}>Voir plus</Button>
+        </div>
+      )}
     </div>
   );
 }

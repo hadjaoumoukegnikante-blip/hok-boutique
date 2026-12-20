@@ -130,3 +130,18 @@
     background: white;
   }
 }
+
+/* Bandeau défilant de l'accueil : la suite d'images est dupliquée, on la fait glisser de moitié */
+@keyframes strip-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.strip-track {
+  animation: strip-scroll linear infinite;
+}
+.strip-track:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip-track { animation: none; }
+}

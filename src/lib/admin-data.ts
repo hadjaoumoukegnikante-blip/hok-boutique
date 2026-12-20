@@ -78,7 +78,7 @@ export async function listJobs() {
   const db = await supabaseServer();
   const { data } = await db
     .from("production_jobs")
-    .select("*, order_lines(name, variant_label, order_ref, measurements, measurements_by_whatsapp, orders(first_name, last_name, status))")
+    .select("*, order_lines(name, univers, variant_label, order_ref, measurements, measurements_by_whatsapp, orders(first_name, last_name, status))")
     .order("due_date", { ascending: true, nullsFirst: false });
   return (data ?? []).filter((j: Row) => j.order_lines?.orders?.status !== "annulee");
 }

@@ -15,11 +15,13 @@ function refresh() {
 }
 
 /** Nouvelle photo éditoriale (déjà envoyée dans le stockage par le navigateur). */
-export async function addSlideAction(input: { path: string; title?: string; subtitle?: string; link?: string }) {
+export async function addSlideAction(input: { path: string; title?: string; subtitle?: string; link?: string; kind?: "slide" | "strip" }) {
   await requireStaff(["admin", "superviseur"]);
   const db = await supabaseServer();
-  const { data: last } = await db.from("home_slides").select("position").order("position", { ascending: false }).limit(1).maybeSingle();
+  const kind = input.kind ?? "slide";
+  const { data: last } = await db.from("home_slides").select("position").eq("kind", kind).order("position", { ascending: false }).limit(1).maybeSingle();
   const { error } = await db.from("home_slides").insert({
+    kind,
     path: input.path,
     title: input.title?.trim() || null,
     subtitle: input.subtitle?.trim() || null,
@@ -41,7 +43,8 @@ export async function slideAction(form: FormData) {
   } else if (op === "toggle") {
     await db.from("home_slides").update({ active: form.get("active") === "true" }).eq("id", id);
   } else if (op === "move") {
-    const { data: list } = await db.from("home_slides").select("id").order("position").order("created_at");
+    const { data: cur } = await db.from("home_slides").select("kind").eq("id", id).maybeSingle();
+    const { data: list } = await db.from("home_slides").select("id").eq("kind", cur?.kind ?? "slide").order("position").order("created_at");
     const ids = (list ?? []).map((r: { id: string }) => r.id);
     const from = ids.indexOf(id);
     const to = Math.min(Math.max(Number(form.get("to")), 0), ids.length - 1);

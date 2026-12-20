@@ -6,7 +6,7 @@
  * ce qui garde la boutique rapide sur une connexion mobile.
  * En cas d'échec (format non lu par le navigateur), le fichier d'origine est gardé.
  */
-export async function compressImage(file: File, maxSide = 1600, quality = 0.82): Promise<File> {
+export async function compressImage(file: File, maxSide = 1600, quality = 0.82, keepAlpha = false): Promise<File> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
   try {
     const bitmap = await createImageBitmap(file);
@@ -18,13 +18,17 @@ export async function compressImage(file: File, maxSide = 1600, quality = 0.82):
     canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
-    ctx.fillStyle = "#ffffff"; // fond blanc pour les PNG transparents
-    ctx.fillRect(0, 0, w, h);
+    if (!keepAlpha) {
+      ctx.fillStyle = "#ffffff"; // fond blanc pour les PNG transparents
+      ctx.fillRect(0, 0, w, h);
+    }
     ctx.drawImage(bitmap, 0, 0, w, h);
     bitmap.close();
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", quality));
-    if (!blob || blob.size >= file.size) return file; // déjà léger : on garde l'original
-    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+    // Images détourées (bandeau) : WebP garde la transparence ; sinon JPEG
+    const type = keepAlpha ? "image/webp" : "image/jpeg";
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, type, quality));
+    if (!blob || blob.size >= file.size || (keepAlpha && blob.type !== "image/webp")) return file; // déjà léger, ou WebP non géré : on garde l'original
+    return new File([blob], file.name.replace(/\.\w+$/, "") + (keepAlpha ? ".webp" : ".jpg"), { type: blob.type });
   } catch {
     return file;
   }
@@ -35,9 +39,10 @@ export async function uploadPhoto(
   upload: (path: string, file: File) => Promise<{ error: { message: string } | null }>,
   folder: string,
   original: File,
+  opts: { maxSide?: number; keepAlpha?: boolean } = {},
 ): Promise<{ path?: string; error?: string }> {
   if (original.size > 15 * 1024 * 1024) return { error: `${original.name} dépasse 15 Mo.` };
-  const file = await compressImage(original);
+  const file = await compressImage(original, opts.maxSide ?? 1600, 0.82, opts.keepAlpha ?? false);
   if (file.size > 5 * 1024 * 1024) return { error: `${original.name} reste trop lourde après réduction (5 Mo max).` };
   const ext = file.type === "image/jpeg" ? "jpg" : (file.name.split(".").pop() || "jpg").toLowerCase();
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;

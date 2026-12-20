@@ -112,6 +112,7 @@ export type ProductInput = {
   is_new: boolean;
   active: boolean;
   out_of_stock: boolean;
+  model_info: string | null;
   variants: unknown;
   fabric_material_id: string | null;
   fabric_meters: number | null;

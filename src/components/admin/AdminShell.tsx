@@ -28,6 +28,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/format";
 import { Toast } from "@/components/shop/Floating";
 import { signOut } from "@/app/admin/actions/auth";
+import { AdminPulseProvider, EnableAlerts, usePulse } from "./AdminPulse";
 
 const groups = [
   {
@@ -70,8 +71,12 @@ const groups = [
   },
 ];
 
+const badgeFor = (href: string, p: ReturnType<typeof usePulse>) =>
+  !p ? 0 : href === "/admin/commandes" ? p.orders : href === "/admin/clients" ? p.accounts : href === "/admin/paiements" ? p.proofs : href === "/admin/avis" ? p.reviews : 0;
+
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const pulse = usePulse();
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
   return (
     <nav aria-label="Administration" className="space-y-6">
@@ -91,7 +96,10 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
                   >
                     {on && <motion.span layoutId="admin-nav" className="absolute inset-0 rounded-xl bg-white shadow-[0_1px_3px_rgb(72_40_10/0.12)]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                     <Icon className="relative size-[18px]" strokeWidth={1.6} />
-                    <span className="relative">{label}</span>
+                    <span className="relative flex-1">{label}</span>
+                    {badgeFor(href, pulse) > 0 && (
+                      <span className="relative grid h-5 min-w-5 place-items-center rounded-full bg-bordeaux px-1.5 text-[11px] font-semibold text-white">{badgeFor(href, pulse)}</span>
+                    )}
                   </Link>
                 </li>
               );
@@ -103,6 +111,13 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** Point sur le bouton du menu mobile quand il y a du nouveau. */
+function MenuDot() {
+  const p = usePulse();
+  const n = p ? p.orders + p.accounts + p.proofs + p.reviews : 0;
+  return n > 0 ? <span className="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-bordeaux px-1 text-[10px] font-semibold text-white">{n}</span> : null;
+}
+
 const roleLabel: Record<string, string> = { admin: "Gérante", superviseur: "Superviseure", atelier: "Atelier", livreur: "Livreur" };
 
 export function AdminShell({ children, me }: { children: React.ReactNode; me?: { name: string; role: string } }) {
@@ -111,6 +126,7 @@ export function AdminShell({ children, me }: { children: React.ReactNode; me?: {
   useEffect(() => setOpen(false), [pathname]);
 
   return (
+    <AdminPulseProvider>
     <div className="min-h-screen bg-creme lg:flex">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-brun/[0.08] bg-ecru/70 px-3 py-5 lg:flex">
         <Link href="/admin" className="px-3">
@@ -121,6 +137,7 @@ export function AdminShell({ children, me }: { children: React.ReactNode; me?: {
           <Nav />
         </div>
         <div className="mt-4 space-y-0.5 border-t border-brun/10 pt-3">
+          <EnableAlerts />
           <Link href="/" className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-soft hover:bg-brun/[0.05]">
             <Store className="size-[18px]" strokeWidth={1.6} /> Voir la boutique
           </Link>
@@ -140,8 +157,9 @@ export function AdminShell({ children, me }: { children: React.ReactNode; me?: {
 
       {/* Barre mobile */}
       <div className="glass sticky top-0 z-40 flex h-14 items-center justify-between border-b border-brun/10 px-3 lg:hidden">
-        <button aria-label="Ouvrir le menu" onClick={() => setOpen(true)} className="press grid size-11 place-items-center rounded-full">
+        <button aria-label="Ouvrir le menu" onClick={() => setOpen(true)} className="press relative grid size-11 place-items-center rounded-full">
           <Menu className="size-5" strokeWidth={1.6} />
+          <MenuDot />
         </button>
         <Image src="/logo-hok.png" alt="H.O.K Boutique" width={1067} height={409} className="h-8 w-auto" />
         <span className="w-11" />
@@ -164,6 +182,7 @@ export function AdminShell({ children, me }: { children: React.ReactNode; me?: {
                 </button>
               </div>
               <Nav onNavigate={() => setOpen(false)} />
+              <div className="mt-4 border-t border-brun/10 pt-3"><EnableAlerts /></div>
             </motion.aside>
           </>
         )}
@@ -172,5 +191,6 @@ export function AdminShell({ children, me }: { children: React.ReactNode; me?: {
       <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
       <Toast />
     </div>
+    </AdminPulseProvider>
   );
 }

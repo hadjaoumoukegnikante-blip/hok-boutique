@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Menu, PackageSearch, Search, ShoppingBag, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -72,6 +72,11 @@ export function Header() {
         </nav>
 
         <div className="flex items-center">
+          {/* Suivi de commande : toujours visible (texte sur ordinateur, icône sur mobile) */}
+          <Link href="/suivi" aria-label="Suivre ma commande" className="press grid size-11 place-items-center rounded-full hover:bg-brun/[0.06] lg:mr-1 lg:flex lg:h-10 lg:w-auto lg:items-center lg:gap-2 lg:bg-brun/[0.06] lg:px-4 lg:text-sm lg:font-medium lg:text-brun lg:hover:bg-brun/[0.1]">
+            <PackageSearch className="size-5" strokeWidth={1.6} />
+            <span className="hidden lg:inline">Suivre ma commande</span>
+          </Link>
           <IconButton label="Rechercher" onClick={openSearch}>
             <Search className="size-5" strokeWidth={1.6} />
           </IconButton>
@@ -145,8 +150,10 @@ export function Header() {
                   </motion.li>
                 ))}
               </ul>
-              <div className="mt-auto space-y-2 text-[15px]">
-                <Link href="/suivi" className="block rounded-2xl bg-sable px-4 py-3 font-medium">Suivre ma commande</Link>
+              <Link href="/suivi" className="press mt-6 flex items-center gap-3 rounded-2xl bg-brun px-4 py-3.5 text-[15px] font-semibold text-white">
+                <PackageSearch className="size-5" strokeWidth={1.7} /> Suivre ma commande
+              </Link>
+              <div className="mt-auto space-y-2 pt-6 text-[15px]">
                 <Link href="/compte" className="block rounded-2xl bg-sable px-4 py-3 font-medium">Mon compte</Link>
               </div>
             </motion.nav>

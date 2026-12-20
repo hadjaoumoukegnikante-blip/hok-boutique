@@ -2,8 +2,9 @@ import { ArrowRight, FileText, MessageCircle, Smartphone, Truck } from "lucide-r
 import Link from "next/link";
 import { EditorialCarousel } from "@/components/shop/EditorialCarousel";
 import { NewArrivals } from "@/components/shop/NewArrivals";
+import { ProductStrip } from "@/components/shop/ProductStrip";
 import { ButtonLink, Container, ProductVisual, Reveal } from "@/components/ui";
-import { getFeaturedProducts, getHomeSlides, getUnivers } from "@/lib/api";
+import { getFeaturedProducts, getHomeSlides, getHomeStrip, getUnivers } from "@/lib/api";
 import { shop } from "@/lib/config";
 
 const steps = [
@@ -21,7 +22,7 @@ const reassurance = [
 ];
 
 export default async function HomePage() {
-  const [univers, featured, slides] = await Promise.all([getUnivers(), getFeaturedProducts(), getHomeSlides()]);
+  const [univers, featured, slides, strip] = await Promise.all([getUnivers(), getFeaturedProducts(), getHomeSlides(), getHomeStrip()]);
 
   return (
     <>
@@ -56,8 +57,15 @@ export default async function HomePage() {
         </>
       )}
 
+      {/* Bandeau défilant d'images détourées (Admin, Page d'accueil) */}
+      {strip.length > 0 && (
+        <div className="pt-8 md:pt-12">
+          <ProductStrip items={strip} />
+        </div>
+      )}
+
       {/* Pièces du moment : visibles dès le haut de l'accueil */}
-      <Container className="pt-14 md:pt-20">
+      <Container className={strip.length > 0 ? "pt-8 md:pt-12" : "pt-14 md:pt-20"}>
         <Reveal>
           <NewArrivals products={featured} title="Nos pièces du moment" />
         </Reveal>

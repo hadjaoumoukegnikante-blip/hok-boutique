@@ -35,7 +35,7 @@ export default function ConfirmationPage({ params }: { params: Promise<{ ref: st
   const proofPending = order.payments.some((p) => p.status === "a_verifier" || p.status === "preuve_recue");
   const remainingNow = Math.max(order.depositDue - order.paid, 0);
   const needsPayment = remainingNow > 0 && order.status !== "annulee" && !proofPending;
-  const waMeasures = order.lines.filter((l) => l.measurementsByWhatsapp);
+  const waMeasures = order.lines.filter((l) => l.measurementsByWhatsapp && l.univers === "studio");
 
   const copy = async () => {
     try {

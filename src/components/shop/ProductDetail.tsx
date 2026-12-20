@@ -9,9 +9,9 @@ import { availableQty } from "@/lib/availability";
 import { useShopData, useUniversOf, useWhatsapp } from "./ShopData";
 import { ProductGallery } from "./ProductGallery";
 import { Stars } from "./Reviews";
-import { emptyMeasurements, MeasurementsForm, measurementsValid, type MeasureMode } from "./MeasurementsForm";
+import { emptyMeasurements, measurementsValid, SizeChooser, type MeasureMode } from "./MeasurementsForm";
 import { cn, gnf, productStatusMeta } from "@/lib/format";
-import { measurementsFor } from "@/lib/sizes";
+import { madeToOrderNotice } from "@/lib/sizes";
 import type { Measurements, Product, VariantKind } from "@/lib/types";
 import { useCart, useUi } from "@/store/cart";
 
@@ -31,7 +31,7 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
   const [fabric, setFabric] = useState(product.fabrics?.[0]);
   const [qty, setQty] = useState(1);
   const [tried, setTried] = useState(false);
-  const [mode, setMode] = useState<MeasureMode>("site");
+  const [mode, setMode] = useState<MeasureMode>("standard");
   const [measures, setMeasures] = useState<Measurements>(emptyMeasurements);
   const add = useCart((s) => s.add);
   const { notify, openCart } = useUi();
@@ -39,7 +39,13 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
   const [pageUrl, setPageUrl] = useState<string>();
   useEffect(() => setPageUrl(window.location.href), []);
 
-  const missing = product.variants.filter((g) => !selection[g.kind]);
+  // Vêtement : la taille vit dans le bloc « Votre taille » ; elle n'est exigée qu'en taille standard
+  const sizeGroup = tailored ? product.variants.find((g) => g.kind === "taille") : undefined;
+  const otherGroups = sizeGroup ? product.variants.filter((g) => g !== sizeGroup) : product.variants;
+  const missing = [
+    ...otherGroups.filter((g) => !selection[g.kind]),
+    ...(sizeGroup && mode === "standard" && !selection.taille ? [sizeGroup] : []),
+  ];
   const maxQty = product.status === "en_stock" ? available : undefined;
   const measuresMissing = tailored && mode === "site" && !measurementsValid(measures);
 
@@ -48,16 +54,20 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
     if (unavailable) return;
     if (missing.length || measuresMissing) {
       // Ne jamais échouer en silence : dire ce qui manque et y emmener la cliente
-      const what = [...missing.map((m) => m.label.toLowerCase()), ...(measuresMissing ? ["vos mesures (ou « Par WhatsApp »)"] : [])];
+      const what = [...missing.map((m) => (m === sizeGroup ? "votre taille" : m.label.toLowerCase())), ...(measuresMissing ? ["vos 4 mesures"] : [])];
       notify("Il manque une information", `Choisissez : ${what.join(", ")}.`, "error");
-      const target = document.getElementById(missing.length ? `variante-${missing[0].kind}` : "vos-mesures");
+      const first = missing[0];
+      const target = document.getElementById(first && first !== sizeGroup ? `variante-${first.kind}` : "vos-mesures");
       target?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    // Mes mesures / WhatsApp : la taille standard n'est pas transmise
+    const { taille: _taille, ...withoutSize } = selection;
+    void _taille;
     add({
       productId: product.id,
       qty: tailored ? 1 : qty,
-      selection,
+      selection: tailored && mode !== "standard" ? withoutSize : selection,
       fabric: made && product.fabrics?.length ? fabric : undefined,
       measurements: tailored && mode === "site" ? measures : undefined,
       measurementsByWhatsapp: tailored && mode === "whatsapp" ? true : undefined,
@@ -141,7 +151,7 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
 
         {/* Variantes */}
         <div className="mt-8 space-y-6">
-          {product.variants.map((g) => {
+          {otherGroups.map((g) => {
             const err = tried && !selection[g.kind];
             return (
               <div key={g.kind} id={`variante-${g.kind}`} className="scroll-mt-28">
@@ -152,7 +162,6 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
                       <span className="font-normal text-muted"> · {g.options.find((o) => o.value === selection[g.kind])?.label}</span>
                     )}
                   </p>
-                  {g.kind === "taille" && tailored && <Link href="/infos/guide-des-tailles" className="text-[13px] text-brun hover:underline">Guide des tailles</Link>}
                 </div>
                 {g.options.some((o) => o.hex) ? (
                   <div role="radiogroup" aria-label={g.label} className="flex flex-wrap gap-3">
@@ -181,9 +190,6 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
                   />
                 )}
                 {err && <p className="mt-2 text-xs text-danger">Choisissez une option.</p>}
-                {g.kind === "taille" && tailored && (
-                  <SizeMeasures size={g.options.find((o) => o.value === selection.taille)?.label} />
-                )}
               </div>
             );
           })}
@@ -201,7 +207,19 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
           ) : null}
 
           {tailored && !unavailable && (
-            <div id="vos-mesures" className="scroll-mt-28"><MeasurementsForm mode={mode} onMode={setMode} value={measures} onChange={setMeasures} showErrors={tried && measuresMissing} /></div>
+            <div id="vos-mesures" className="scroll-mt-28">
+              <SizeChooser
+                mode={mode}
+                onMode={setMode}
+                sizes={sizeGroup}
+                size={selection.taille}
+                onSize={(v) => setSelection((x) => ({ ...x, taille: v }))}
+                value={measures}
+                onChange={setMeasures}
+                modelInfo={product.modelInfo}
+                showErrors={tried}
+              />
+            </div>
           )}
 
           {!tailored && !unavailable && (
@@ -259,6 +277,10 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
           </p>
         )}
 
+        {tailored && (
+          <p className="mt-3 rounded-3xl bg-brun/[0.05] px-5 py-4 text-[13px] leading-relaxed text-soft">{madeToOrderNotice(product.makingDays)}</p>
+        )}
+
         {/* Actions (bureau) */}
         <div className="mt-7 hidden gap-3 md:flex">
           {unavailable ? (
@@ -283,7 +305,7 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
           <Accordion title="Retours et échanges">
             <p>
               {tailored
-                ? "Les vêtements confectionnés sur mesure ne sont ni repris ni échangés."
+                ? "Aucun remboursement une fois la coupe du tissu lancée. En cas d'erreur de mesure, l'atelier propose une retouche ; en cas de défaut, retouche ou remplacement pris en charge à 100 %."
                 : made
                 ? "Les articles réalisés sur commande ne sont ni repris ni échangés."
                 : "Retour possible pour un article intact, frais de retour à la charge du client."}{" "}
@@ -302,7 +324,7 @@ export function ProductDetail({ product, rating }: { product: Product; rating?: 
 
         {tried && (missing.length > 0 || measuresMissing) && (
           <Badge tone="danger" className="mt-4">
-            À compléter : {[...missing.map((m) => m.label.toLowerCase()), ...(measuresMissing ? ["vos mesures"] : [])].join(", ")}
+            À compléter : {[...missing.map((m) => (m === sizeGroup ? "votre taille" : m.label.toLowerCase())), ...(measuresMissing ? ["vos mesures"] : [])].join(", ")}
           </Badge>
         )}
       </div>
@@ -345,34 +367,3 @@ function Accordion({ title, children, defaultOpen = false }: { title: string; ch
   );
 }
 
-/** Mensurations de la taille choisie, affichées sous les boutons de taille. */
-function SizeMeasures({ size }: { size?: string }) {
-  const m = measurementsFor(size);
-  return (
-    <AnimatePresence initial={false}>
-      {size && m && (
-        <motion.div
-          key={size}
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-          className="overflow-hidden"
-        >
-          <div className="mt-3 rounded-2xl bg-ecru px-4 py-3">
-            <p className="text-[13px] font-semibold text-brun">Mensurations de la taille {size}</p>
-            <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
-              {([["Poitrine", m.poitrine], ["Taille", m.taille], ["Hanches", m.hanches]] as const).map(([k, v]) => (
-                <div key={k} className="rounded-xl bg-white px-2 py-2">
-                  <dt className="text-[11px] uppercase tracking-[0.08em] text-muted">{k}</dt>
-                  <dd className="mt-0.5 text-sm font-semibold tabular-nums">{v} cm</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-2 text-[12px] text-muted">Repère indicatif : la robe est coupée à vos propres mesures.</p>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}

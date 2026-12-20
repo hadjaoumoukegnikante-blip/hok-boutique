@@ -23,7 +23,6 @@ export const metadata: Metadata = {
   },
   description:
     "Vêtements confectionnés sur commande, accessoires et bougies. Boutique en ligne à Conakry, Guinée.",
-  icons: { icon: "/logo-hok.png" },
 };
 
 export const viewport: Viewport = {

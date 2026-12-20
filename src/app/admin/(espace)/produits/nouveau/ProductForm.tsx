@@ -50,6 +50,7 @@ export default function ProductForm({ existing, univers, materials }: { existing
   const [isNew, setIsNew] = useState(existing?.isNew ?? true);
   const [active, setActive] = useState(existing?.active ?? true);
   const [outOfStock, setOutOfStock] = useState(existing?.outOfStock ?? false);
+  const [modelInfo, setModelInfo] = useState(existing?.modelInfo ?? "");
   const [cost, setCost] = useState<number | "">(existing?.cost ?? "");
   const [images, setImages] = useState<string[]>((existing?.images ?? []).map(toPath));
   const [uploading, setUploading] = useState(false);
@@ -116,6 +117,7 @@ export default function ProductForm({ existing, univers, materials }: { existing
         is_new: isNew,
         active,
         out_of_stock: outOfStock,
+        model_info: modelInfo.trim() || null,
         variants: variants.filter((g) => g.options.length > 0),
         fabric_material_id: made && fabric.materialId ? fabric.materialId : null,
         fabric_meters: made && fabric.materialId ? Number(fabric.meters) : null,
@@ -149,6 +151,13 @@ export default function ProductForm({ existing, univers, materials }: { existing
               <Field label="Adresse de la page" htmlFor="slug" hint="Lettres, chiffres et tirets"><input id="slug" className="field" value={slug} onChange={(e) => setSlug(slugify(e.target.value))} required /></Field>
             </div>
             <label className="mt-3 flex items-center gap-2 text-sm text-soft"><input type="checkbox" checked={pricePending} onChange={(e) => setPricePending(e.target.checked)} className="size-4 accent-[#683C11]" /> Prix à confirmer (affiché comme tel sur le site)</label>
+            {u === "studio" && (
+              <div className="mt-4">
+                <Field label="Mensurations du mannequin (facultatif)" htmlFor="model" hint="Aide les clientes sans mètre ruban. Ex. 1,70 m, poitrine 88, taille 70, hanches 96, porte du M">
+                  <input id="model" className="field" value={modelInfo} onChange={(e) => setModelInfo(e.target.value)} maxLength={200} />
+                </Field>
+              </div>
+            )}
             <div className="mt-4">
               <Field label="Description" htmlFor="desc"><textarea id="desc" rows={4} className="field h-auto py-3" value={desc} onChange={(e) => setDesc(e.target.value)} /></Field>
             </div>

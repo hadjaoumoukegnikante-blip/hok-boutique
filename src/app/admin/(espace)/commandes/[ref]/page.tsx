@@ -50,16 +50,18 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ ref
                   <div className="min-w-0">
                     <p className="font-medium">{l.name} × {l.qty}</p>
                     <p className="text-xs text-muted">Réf. {l.ref}{l.variantLabel ? ` · ${l.variantLabel}` : ""}</p>
-                    {l.madeToOrder && (l.measurements ? (
+                    {l.madeToOrder && l.univers === "studio" && (l.measurements ? (
                       <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 rounded-xl bg-ecru px-3 py-2 text-xs sm:grid-cols-4">
                         {(["poitrine", "taille", "hanches", "longueur"] as const).map((k) => (
                           <div key={k}><dt className="capitalize text-muted">{k}</dt><dd className="font-semibold">{l.measurements![k]} cm</dd></div>
                         ))}
                         {l.measurements.hauteur ? <div><dt className="text-muted">Hauteur</dt><dd className="font-semibold">{l.measurements.hauteur} cm</dd></div> : null}
-                        {l.measurements.note ? <div className="col-span-full"><dt className="text-muted">Précision</dt><dd>{l.measurements.note}</dd></div> : null}
+                        {l.measurements.note ? <div className="col-span-full"><dt className="text-muted">Remarques</dt><dd>{l.measurements.note}</dd></div> : null}
                       </dl>
-                    ) : (
+                    ) : l.measurementsByWhatsapp ? (
                       <p className="mt-1.5 inline-flex rounded-full bg-bordeaux/[0.08] px-2.5 py-0.5 text-[11px] font-semibold text-bordeaux">Mesures attendues sur WhatsApp</p>
+                    ) : (
+                      <p className="mt-1.5 inline-flex rounded-full bg-brun/[0.07] px-2.5 py-0.5 text-[11px] font-semibold text-brun">Taille standard (voir ci-dessus)</p>
                     ))}
                   </div>
                   <div className="shrink-0 text-right">

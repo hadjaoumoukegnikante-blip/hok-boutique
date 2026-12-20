@@ -55,6 +55,7 @@ export interface HomeSlide {
   link: string | null;
   position: number;
   active: boolean;
+  kind: "slide" | "strip"; // photo du carrousel, ou image détourée du bandeau défilant
 }
 
 export type VariantKind = "taille" | "couleur" | "senteur" | "modele";
@@ -115,7 +116,8 @@ export interface Product {
   active?: boolean;
   subcategoryId?: string | null;
   isDemo?: boolean;
-  outOfStock?: boolean; // rupture de stock (statut réglé dans l'admin)
+  outOfStock?: boolean;
+  modelInfo?: string | null; // mensurations du mannequin (vêtements), saisies dans l'admin // rupture de stock (statut réglé dans l'admin)
 }
 
 /** Paramètres de la boutique, lus dans la base (modifiables dans l'admin). */

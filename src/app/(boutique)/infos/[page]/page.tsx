@@ -18,12 +18,19 @@ const pages = (fee: string): Record<string, { title: string; intro: string; sect
   },
   retours: {
     title: "Retours et échanges",
-    intro: "Un article peut être retourné ou échangé s'il nous revient intact. Les frais de retour sont à la charge du client.",
+    intro: "Un article en stock peut être retourné ou échangé s'il nous revient intact. Les vêtements confectionnés à la commande suivent des règles propres, détaillées ci-dessous.",
     sections: [
-      { h: "Produit intact", p: ["Le produit doit être retourné en parfait état. Un article abîmé, porté ou utilisé ne peut être ni remboursé ni échangé."] },
-      { h: "Vêtements sur mesure", p: ["Les vêtements confectionnés sur mesure ne font l'objet d'aucun retour, remboursement ou échange."] },
-      { h: "Frais de retour", p: ["Les frais de retour sont payés par le client."] },
-      { h: "Erreur ou produit endommagé à la réception", p: ["Contactez-nous avec votre référence de commande dès réception : chaque cas est étudié."] },
+      { h: "Articles en stock", p: ["Le produit doit être retourné en parfait état. Un article abîmé, porté ou utilisé ne peut être ni remboursé ni échangé.", "Les frais de retour sont à la charge du client."] },
+      {
+        h: "Articles confectionnés à la commande (tailles standards et sur mesure)",
+        p: [
+          "Aucun remboursement n'est effectué une fois la coupe du tissu lancée.",
+          "Erreur de mesure de la cliente : si la taille choisie ou les mensurations transmises sont erronées, le vêtement n'est pas remboursé, mais l'atelier propose un ajustement ou une retouche (tarif préférentiel ou offert selon l'ampleur).",
+          "Erreur de l'atelier ou défaut : si la pièce livrée ne correspond pas aux mesures commandées ou présente un défaut de fabrication, H.O.K Boutique prend en charge la retouche ou le remplacement à 100 %.",
+          "En cas de besoin d'ajustement ou de geste commercial, nous proposons une retouche ou un crédit boutique plutôt qu'un remboursement en espèces.",
+        ],
+      },
+      { h: "Défaut ou erreur de modèle à la réception", p: ["Envoyez-nous une photo ou une vidéo dès la réception, avec votre référence de commande : elle est indispensable pour prendre en charge un défaut de couture ou une erreur de modèle."] },
     ],
   },
   "conditions-de-vente": {
@@ -33,7 +40,7 @@ const pages = (fee: string): Record<string, { title: string; intro: string; sect
       { h: "Prix", p: ["Les prix sont indiqués en francs guinéens (GNF)."] },
       { h: "Paiement", p: ["Vêtements confectionnés sur commande : acompte de 50 % avant la confection, solde à la livraison.", "Accessoires et Home en stock : paiement intégral par Orange Money avant livraison, ou paiement à la livraison lorsque ce mode est proposé.", "Les paiements Orange Money sont vérifiés manuellement. La commande est confirmée après vérification."] },
       { h: "Commande", p: ["Chaque commande reçoit une référence unique au format HOK-AAAAMMJJ-XXXX, qui reste attribuée même en cas d'annulation.", "Une commande non payée est annulée au bout de 24 heures."] },
-      { h: "Vêtements sur mesure", p: ["Chaque robe est confectionnée à vos mesures. La confection démarre après réception de l'acompte et de vos mesures."] },
+      { h: "Vêtements confectionnés à la commande", p: ["Chaque pièce est confectionnée spécialement à votre commande, en taille standard (S à 3XL) ou à vos propres mesures. La confection démarre après réception de l'acompte.", "Aucun remboursement n'est effectué une fois la coupe du tissu lancée : voir « Retours et échanges »."] },
     ],
   },
   confidentialite: {
@@ -47,14 +54,14 @@ const pages = (fee: string): Record<string, { title: string; intro: string; sect
   },
   "guide-des-tailles": {
     title: "Guide des tailles",
-    intro: "Nos tailles suivent les standards internationaux. Chaque robe étant confectionnée sur mesure, vos propres mesures priment toujours sur la taille.",
+    intro: "Choisissez votre taille standard grâce au tableau ci-dessous, ou envoyez vos propres mesures. Pas de mètre ruban ? Le repère de poids et les mensurations du mannequin, indiquées sur chaque fiche, vous aident à choisir.",
     sections: [
       {
         h: "Correspondances (en cm, à titre indicatif)",
         p: [],
         table: {
-          head: ["Taille", "Poitrine", "Taille", "Hanches"],
-          rows: Object.entries(sizeChart).map(([t, m]) => [t, m.poitrine, m.taille, m.hanches]),
+          head: ["Taille", "Équivalence", "Poitrine", "Tour de taille", "Hanches", "Repère poids"],
+          rows: Object.entries(sizeChart).map(([t, m]) => [t, m.equivalence, m.poitrine, m.taille, m.hanches, m.poids]),
         },
       },
       {
@@ -63,7 +70,8 @@ const pages = (fee: string): Record<string, { title: string; intro: string; sect
           "Tour de poitrine : mètre ruban horizontal, au plus fort de la poitrine.",
           "Tour de taille : au plus fin de la taille, sans serrer.",
           "Tour de hanches : au plus fort des hanches, pieds joints.",
-          "Longueur souhaitée : du haut de l'épaule jusqu'au bas de la robe désiré.",
+          "Hauteur / longueur souhaitée : du haut de l'épaule jusqu'au bas de la robe désiré.",
+          "Le repère de poids est indicatif : en cas d'hésitation entre deux tailles, fiez-vous au tour de hanches ou demandez-nous conseil.",
           "Un doute ? Envoyez-nous vos mesures sur WhatsApp, nous vous conseillons.",
         ],
       },
@@ -99,7 +107,7 @@ export default async function InfoPage({ params }: { params: Promise<{ page: str
             ))}
             {s.table && (
               <div className="mt-4 overflow-x-auto rounded-3xl bg-ecru">
-                <table className="w-full min-w-[320px] text-sm">
+                <table className="w-full min-w-[520px] text-sm">
                   <thead>
                     <tr className="border-b border-brun/10 text-left text-[11px] uppercase tracking-[0.12em] text-muted">
                       {s.table.head.map((h, i) => <th key={i} className="px-4 py-3 font-semibold">{h}</th>)}

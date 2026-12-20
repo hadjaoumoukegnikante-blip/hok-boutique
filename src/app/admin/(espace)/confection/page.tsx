@@ -39,7 +39,7 @@ export default async function ProductionPage() {
                       <p className="font-medium">{l?.name}</p>
                       <p className="text-xs text-muted">{l?.variant_label} · {l?.orders?.first_name} {l?.orders?.last_name?.[0]}.</p>
                       <p className="mt-1 text-[11px] text-soft">
-                        {m ? `P ${m.poitrine} · T ${m.taille} · H ${m.hanches} · L ${m.longueur} cm` : l?.measurements_by_whatsapp ? "Mesures attendues (WhatsApp)" : ""}
+                        {l?.univers !== "studio" ? "" : m ? `P ${m.poitrine} · T ${m.taille} · H ${m.hanches} · L ${m.longueur} cm${m.note ? ` · ${m.note}` : ""}` : l?.measurements_by_whatsapp ? "Mesures attendues (WhatsApp)" : "Taille standard"}
                       </p>
                       <Link href={`/admin/commandes/${l?.order_ref}`} className="mt-2 block text-xs font-semibold text-brun hover:underline">{l?.order_ref}</Link>
                       <div className="mt-3 flex items-center justify-between gap-2">

@@ -21,10 +21,10 @@ reset role;
 select 'vert reserve=' || reserved from materials where id='TIS-VERT';
 select 'bracelet reserve=' || reserved from products where id = :'bid';
 
-\echo '--- 2. Sans mesures : refus'
+\echo '--- 2. Vêtement sans taille standard ni mesures : refus'
 set role anon; set request.jwt.claim.sub = '';
 select place_order(jsonb_build_object('customer', jsonb_build_object('first_name','A','last_name','B','phone','620000009','commune','Kaloum','quartier','X'),
-  'lines', jsonb_build_array(jsonb_build_object('product_id', :'kid','selection', jsonb_build_object('taille','L'))), 'accepted_making_terms', true));
+  'lines', jsonb_build_array(jsonb_build_object('product_id', :'kid','selection', '{}'::jsonb)), 'accepted_making_terms', true));
 \echo '--- 3. Deux Néné (3 m de rose = 1 pièce) : refus et rien de réservé'
 select place_order(jsonb_build_object('customer', jsonb_build_object('first_name','A','last_name','B','phone','620000009','commune','Kaloum','quartier','X'),
   'lines', jsonb_build_array(

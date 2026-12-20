@@ -27,7 +27,7 @@ export default async function AboutPage() {
         <div className="grid gap-5 md:grid-cols-3">
           {univers.map((u, i) => (
             <Reveal key={u.key} delay={i * 0.08} className="overflow-hidden rounded-[28px] bg-ecru">
-              <ProductVisual univers={u.key} alt={u.brand} label="Photo d'ambiance" className="h-72" />
+              <ProductVisual univers={u.key} src={u.cover} alt={u.brand} label="Photo d'ambiance" className="h-72" />
               <div className="p-6">
                 <p className="eyebrow">{u.brand}</p>
                 <p className="mt-2 text-[15px] leading-relaxed text-soft">{u.tagline}</p>

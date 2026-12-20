@@ -26,8 +26,8 @@ export function CartLineItem({ item, compact = false }: { item: PricedLine; comp
           {product.name}
         </Link>
         {label && <p className="truncate text-[13px] text-muted">{label}</p>}
-        {item.madeToOrder && measurementsLabel(line) && (
-          <p className="mt-0.5 text-[12px] leading-snug text-soft">{measurementsLabel(line)}</p>
+        {isTailored(product) && (
+          <p className="mt-0.5 text-[12px] leading-snug text-soft">{measurementsLabel(line) ?? "Taille standard"}</p>
         )}
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {item.madeToOrder ? (

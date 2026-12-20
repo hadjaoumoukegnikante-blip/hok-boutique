@@ -57,6 +57,13 @@ export async function getNewProducts(): Promise<Product[]> {
 export const getHomeSlides = cache(async (): Promise<HomeSlide[]> => {
   const { data, error } = await supabasePublic().from("home_slides").select("*").eq("active", true).order("position").order("created_at");
   if (error) return []; // l'accueil reste affichable même si la table manque
+  return (data ?? []).map(rowToSlide).filter((s) => s.kind === "slide");
+});
+
+/** Images détourées du bandeau défilant de l'accueil (gérées dans Admin, Page d'accueil). */
+export const getHomeStrip = cache(async (): Promise<HomeSlide[]> => {
+  const { data, error } = await supabasePublic().from("home_slides").select("*").eq("active", true).eq("kind", "strip").order("position").order("created_at");
+  if (error) return []; // colonne absente avant la migration : pas de bandeau
   return (data ?? []).map(rowToSlide);
 });
 
@@ -64,7 +71,7 @@ export const getHomeSlides = cache(async (): Promise<HomeSlide[]> => {
 export async function getFeaturedProducts(): Promise<Product[]> {
   const { products } = await getShopData();
   const rank = (p: Product) => (p.isNew ? 0 : 1) + (p.outOfStock || p.available === 0 ? 2 : 0);
-  return [...products].sort((a, b) => rank(a) - rank(b)).slice(0, 8);
+  return [...products].sort((a, b) => rank(a) - rank(b)).slice(0, 16);
 }
 
 /** Avis publiés d'un produit (les avis en attente ne sont jamais renvoyés). */

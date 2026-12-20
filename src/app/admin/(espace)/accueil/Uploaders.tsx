@@ -13,8 +13,9 @@ import { useUi } from "@/store/cart";
 const bucket = () => supabaseBrowser().storage.from("product-images");
 const put = (path: string, file: File) => bucket().upload(path, file, { contentType: file.type, upsert: false });
 
-/** Ajout d'une ou plusieurs photos éditoriales. */
-export function SlideUploader() {
+/** Ajout d'une ou plusieurs photos éditoriales, ou d'images détourées pour le bandeau. */
+export function SlideUploader({ kind = "slide" }: { kind?: "slide" | "strip" }) {
+  const strip = kind === "strip";
   const router = useRouter();
   const notify = useUi((s) => s.notify);
   const [busy, setBusy] = useState(false);
@@ -24,23 +25,23 @@ export function SlideUploader() {
     setBusy(true);
     let added = 0;
     for (const f of Array.from(files)) {
-      const r = await uploadPhoto(put, "site/accueil", f);
+      const r = await uploadPhoto(put, strip ? "site/bandeau" : "site/accueil", f, strip ? { maxSide: 700, keepAlpha: true } : {});
       if (r.error || !r.path) { notify("Envoi impossible", r.error, "error"); continue; }
-      const res = await addSlideAction({ path: r.path });
+      const res = await addSlideAction({ path: r.path, kind });
       if (!res.ok) notify("Enregistrement impossible", res.error, "error");
       else added++;
     }
     setBusy(false);
-    if (added) notify(added > 1 ? `${added} photos ajoutées` : "Photo ajoutée", "Elle apparaît en haut de l'accueil.");
+    if (added) notify(added > 1 ? `${added} images ajoutées` : "Image ajoutée", strip ? "Elle défile dans le bandeau de l'accueil." : "Elle apparaît en haut de l'accueil.");
     router.refresh();
   }
 
   return (
     <label className="press mt-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-brun/20 bg-ecru px-5 py-7 text-center text-sm text-soft hover:border-brun/40">
       {busy ? <Loader2 className="size-7 animate-spin text-brun" /> : <ImagePlus className="size-7 text-brun" strokeWidth={1.4} />}
-      {busy ? "Envoi en cours" : "Ajouter des photos éditoriales"}
-      <span className="text-xs text-muted">JPG, PNG ou WebP. Plusieurs photos possibles d'un coup.</span>
-      <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={busy} onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
+      {busy ? "Envoi en cours" : strip ? "Ajouter des images détourées" : "Ajouter des photos éditoriales"}
+      <span className="text-xs text-muted">{strip ? "PNG ou WebP sans fond. Plusieurs images possibles d'un coup." : "JPG, PNG ou WebP. Plusieurs photos possibles d'un coup."}</span>
+      <input type="file" accept={strip ? "image/png,image/webp" : "image/jpeg,image/png,image/webp"} multiple className="sr-only" disabled={busy} onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
     </label>
   );
 }

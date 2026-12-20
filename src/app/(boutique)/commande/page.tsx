@@ -10,7 +10,7 @@ import { Button, ButtonLink, Card, ChipGroup, Container, Field, ProductVisual, S
 import { useShopData } from "@/components/shop/ShopData";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { cn, gnf } from "@/lib/format";
-import { measurementsLabel, variantLabel } from "@/lib/pricing";
+import { isTailored, measurementsLabel, variantLabel } from "@/lib/pricing";
 import type { Customer } from "@/lib/types";
 import { useCartTotals } from "@/lib/useCartTotals";
 import { useClient } from "@/lib/useClient";
@@ -292,7 +292,14 @@ export default function CheckoutPage() {
                     {totals.requiresMakingAcceptance && (
                       <label className={cn("mt-3 flex items-start gap-3 rounded-2xl p-3.5 text-sm", errors.accept ? "bg-danger/[0.06]" : "bg-sable")}>
                         <input type="checkbox" className="mt-0.5 size-[18px] accent-[#683C11]" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
-                        J'ai pris connaissance des délais de confection et de livraison, et je les accepte.
+                        <span>
+                          J'ai pris connaissance des délais de confection et de livraison, et je les accepte.
+                          {totals.lines.some((l) => isTailored(l.product)) && (
+                            <span className="mt-1 block text-[13px] text-soft">
+                              Vêtement confectionné à ma commande : aucun remboursement une fois la coupe du tissu lancée (retouche proposée en cas d'erreur de mesure, prise en charge à 100 % en cas de défaut).
+                            </span>
+                          )}
+                        </span>
                       </label>
                     )}
                     {errors.accept && <p className="mt-1.5 text-xs text-danger">{errors.accept}</p>}
@@ -315,8 +322,8 @@ export default function CheckoutPage() {
                           <ProductVisual univers={l.product.univers} alt="" label="" className="size-14 shrink-0 rounded-xl" />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold">{l.product.name} × {l.line.qty}</p>
-                            <p className="truncate text-xs text-muted">{variantLabel(l.product, l.line) || "Article"}{l.madeToOrder ? " · sur mesure" : ""}</p>
-                            {l.madeToOrder && <p className="text-[11px] text-soft">{measurementsLabel(l.line)}</p>}
+                            <p className="truncate text-xs text-muted">{variantLabel(l.product, l.line) || "Article"}{isTailored(l.product) ? (l.line.measurements || l.line.measurementsByWhatsapp ? " · sur mesure" : " · taille standard") : l.madeToOrder ? " · sur commande" : ""}</p>
+                            {isTailored(l.product) && measurementsLabel(l.line) && <p className="text-[11px] text-soft">{measurementsLabel(l.line)}</p>}
                           </div>
                           <p className="text-sm font-medium tabular-nums">{gnf(l.lineTotal)}</p>
                         </li>
