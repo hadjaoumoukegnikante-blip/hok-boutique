@@ -6,7 +6,7 @@ import "server-only";
 import { cache } from "react";
 import { rowsToRules, rowsToUnivers, rowsToZones, rowToProduct, rowToSettings, rowToSlide } from "./db";
 import { supabasePublic } from "./supabase/public";
-import type { HomeSlide, Product, Review, ShopData, Univers, UniversKey } from "./types";
+import type { Announcement, HomeSlide, Product, Review, ShopData, Univers, UniversKey } from "./types";
 
 export const getShopData = cache(async (): Promise<ShopData> => {
   const db = supabasePublic();
@@ -65,6 +65,21 @@ export const getHomeStrip = cache(async (): Promise<HomeSlide[]> => {
   const { data, error } = await supabasePublic().from("home_slides").select("*").eq("active", true).eq("kind", "strip").order("position").order("created_at");
   if (error) return []; // colonne absente avant la migration : pas de bandeau
   return (data ?? []).map(rowToSlide);
+});
+
+/** Messages de la banderole : actifs et dans leurs dates (jour de Conakry, UTC). */
+export const getAnnouncements = cache(async (): Promise<Announcement[]> => {
+  const today = new Date().toISOString().slice(0, 10);
+  const { data, error } = await supabasePublic()
+    .from("announcements")
+    .select("id, message, link, tone, starts_on, ends_on")
+    .eq("active", true)
+    .order("position")
+    .order("created_at");
+  if (error) return []; // table absente avant la migration : pas de banderole
+  return (data ?? [])
+    .filter((a) => (!a.starts_on || a.starts_on <= today) && (!a.ends_on || a.ends_on >= today))
+    .map((a) => ({ id: a.id, message: a.message, link: a.link, tone: a.tone }));
 });
 
 /** Produits mis en avant sur l'accueil : nouveautés d'abord, puis le reste du catalogue (8 au plus). */

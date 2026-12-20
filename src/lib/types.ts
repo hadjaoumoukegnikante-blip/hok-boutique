@@ -58,6 +58,16 @@ export interface HomeSlide {
   kind: "slide" | "strip"; // photo du carrousel, ou image détourée du bandeau défilant
 }
 
+export type AnnouncementTone = "brun" | "bordeaux" | "beige";
+
+/** Message de la banderole affichée sous le menu de la boutique. */
+export interface Announcement {
+  id: string;
+  message: string;
+  link: string | null;
+  tone: AnnouncementTone;
+}
+
 export type VariantKind = "taille" | "couleur" | "senteur" | "modele";
 
 export interface VariantOption {

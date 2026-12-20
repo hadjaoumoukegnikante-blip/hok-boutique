@@ -95,6 +95,13 @@ export async function listMovements(limit = 50) {
   return data ?? [];
 }
 
+/** Messages de la banderole (actifs ou non). null si la migration 12 n'est pas encore appliquée. */
+export async function listAnnouncements() {
+  const db = await supabaseServer();
+  const { data, error } = await db.from("announcements").select("*").order("position").order("created_at");
+  return error ? null : (data ?? []);
+}
+
 export async function listPromos() {
   const db = await supabaseServer();
   const { data } = await db.from("promos").select("*").order("created_at", { ascending: false });

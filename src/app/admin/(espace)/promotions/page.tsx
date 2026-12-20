@@ -1,16 +1,17 @@
 import { PageHeader, Panel, Table, Td } from "@/components/admin/kit";
 import { Button, Field } from "@/components/ui";
 import { savePromoAction } from "@/app/admin/actions/ops";
-import { listPromos } from "@/lib/admin-data";
+import { listAnnouncements, listPromos } from "@/lib/admin-data";
+import { Banderole } from "./Banderole";
 import { dateFr, gnf } from "@/lib/format";
 import { requireStaff } from "@/lib/supabase/staff";
 
 const uLabel: Record<string, string> = { studio: "Vêtements", bijoux: "Accessoires", maison: "Home" };
 
-export default async function PromotionsPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+export default async function PromotionsPage({ searchParams }: { searchParams: Promise<{ e?: string; b?: string }> }) {
   await requireStaff(["admin", "superviseur"]);
-  const { e } = await searchParams;
-  const promos = await listPromos();
+  const { e, b } = await searchParams;
+  const [promos, banners] = await Promise.all([listPromos(), listAnnouncements()]);
 
   async function create(form: FormData) {
     "use server";
@@ -25,7 +26,9 @@ export default async function PromotionsPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader title="Promotions" subtitle="Codes de réduction : dates de validité, minimum d'achat, limites et règles de cumul" />
+      <PageHeader title="Promotions" subtitle="Banderole d'annonces sous le menu, et codes de réduction (dates, minimum d'achat, limites, cumul)" />
+      <Banderole rows={banners} error={b} />
+      <h2 className="mb-3 mt-8 text-[15px] font-semibold">Codes de réduction</h2>
       <div className="grid gap-5 [&>*]:min-w-0 xl:grid-cols-[1.5fr_1fr]">
         <Table head={["Code", "Réduction", "Minimum", "Éligible", "Validité", "Utilisations", "Cumul", "État"]}>
           {promos.map((p) => (
